@@ -608,7 +608,7 @@ function snd(k,o={}){if(S.vol==='off'||(G&&G.fast&&!['win','lose','fan'].include
 const panOf=pi=>{if(!G||pi===0)return 0;const p=G.players[pi],W=tbl.clientWidth||1;return ((p.sx||W/2)/W*2-1)*.75};
 
 /* ---------- recorded sounds (ElevenLabs) ---------- */
-const SNDV='12';const SB={},SBL={};
+const SNDV='14';const SB={},SBL={};
 const SFX_FILES=['place','slap','flick','deal','riffle','stack','dhol','sting','ooh','laugh','tabla','bhangra','knock'];
 const SBF=new Set();function loadBuf(n){if(SB[n]||SBL[n]||SBF.has(n)||!AC)return SBL[n];SBL[n]=fetch('snd/'+n+'.mp3?v='+SNDV).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b;return b}).catch(()=>{SBL[n]=null;SBF.add(n)});return SBL[n]}
 function preloadSfx(){if(!AC)return;SFX_FILES.forEach(n=>loadBuf('s_'+n))}
