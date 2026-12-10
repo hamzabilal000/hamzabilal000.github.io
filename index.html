@@ -158,6 +158,18 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
 .t3{transform-style:preserve-3d}
 .t3>div{position:absolute;inset:0;border-radius:8%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:-2px 4px 12px rgba(0,0,0,.45)}
 .t3>.b{transform:rotateY(180deg)}
+#srow{position:relative}
+#sayMenu{position:absolute;right:6px;bottom:calc(100% + 8px);z-index:30;display:none;flex-direction:column;gap:4px;background:var(--cream);border-radius:14px;padding:8px;box-shadow:0 0 0 3px var(--terra),0 14px 34px rgba(0,0,0,.55);width:min(320px,calc(100vw - 24px))}
+#sayMenu.on{display:flex}
+#sayMenu button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;text-align:left;border:0;border-radius:10px;background:rgba(31,44,94,.07);color:var(--ind);padding:7px 10px;min-height:44px;font:800 15px/1.2 Mukta,system-ui,sans-serif}
+#sayMenu button:hover,#sayMenu button:focus-visible{background:var(--ind);color:var(--cream)}
+#sayMenu button .u{font-size:15px;line-height:1.9;opacity:.8}
+#sayMenu .hd{font:400 17px/1 'Yatra One',serif;color:var(--terra);padding:2px 4px 4px}
+#meBub{position:absolute;left:8px;bottom:calc(100% + 10px);z-index:29;background:var(--cream);color:var(--red);font:800 16px/1.3 Mukta,system-ui,sans-serif;padding:5px 13px 8px;border-radius:14px 14px 14px 3px;box-shadow:0 3px 12px rgba(0,0,0,.45);max-width:min(300px,80vw);opacity:0;transform:scale(.6);transform-origin:0 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
+#meBub.on{opacity:1;transform:none}
+#meBub .u{display:block;font-size:15px;line-height:1.9;color:var(--ind)}
+#bSay[aria-expanded=true]{background:var(--cream);color:var(--ind)}
+@media (max-width:420px){#bSay .w{display:none}#bSay{padding:0 10px}}
 @media (max-height:520px){#srow{min-height:38px}#mechip{height:32px}}
 @media (max-width:480px){#mechip .w,#mecnt .w{display:none}#mechip{padding-right:6px}#status{font-size:14.5px}.sb{padding:0 11px}}
 </style>
@@ -166,7 +178,10 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
     <div id="mechip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#a-you"/></svg><span class="w" id="meName">You</span><span id="mecnt">0</span></div>
     <div id="status" aria-live="polite">Welcome!</div>
     <button class="sb" id="bHint" aria-label="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Hint</button>
+    <button class="sb" id="bSay" aria-label="Say something" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span class="w">Say</span></button>
     <button class="sb" id="bSkip" hidden>Skip to end</button>
+    <div id="sayMenu" role="menu" aria-label="Say something"></div>
+    <div id="meBub" aria-live="polite"></div>
   </div>
   <div id="hand" role="group" aria-label="Your cards"></div>
 </section>
@@ -260,8 +275,9 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
     <div class="seg" data-k="vol" role="group" aria-label="Volume"><button data-v="off">Off</button><button data-v="low">Low</button><button data-v="high">High</button></div>
     <button class="sw" role="switch" data-t="music">Tanpura music<i></i></button>
     <button class="sw" role="switch" data-t="vib">Vibration<i></i></button>
-    <button class="sw" role="switch" data-t="voice">Players speak out loud<i></i></button>
-    <p class="note">Spoken sayings use your device's built-in voices. Urdu needs an Urdu voice installed; if there is none, players speak in Roman Urdu.</p>
+    <div class="lab">Player voices</div>
+    <div class="seg" data-k="voice" role="group" aria-label="Player voices"><button data-v="real">Real voices</button><button data-v="robot">Device voice</button><button data-v="off">Off</button></div>
+    <p class="note"><b>Real voices:</b> every computer player has their own recorded voice and accent: a Punjabi guy, an Urdu-speaking lady, a desi uncle, and two English speakers. <b>Device voice</b> uses your phone's built-in reading voice.</p>
     <div class="lab">Sayings</div>
     <div class="seg" data-k="lang" role="group" aria-label="Sayings language"><button data-v="mix">Mix of all</button><button data-v="roman">Roman Urdu</button><button data-v="ur"><span class="u" lang="ur">اردو</span></button><button data-v="en">English</button></div>
     <p class="note">In "Mix of all", each player talks in their own way — one in Urdu, one in Roman Urdu, one in English — and sometimes switches.</p>
@@ -432,8 +448,8 @@ const tbl=$('#table'),seatsEl=$('#seats'),trickEl=$('#trick'),handEl=$('#hand'),
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const saved=load('bt-set')||{};
-const S=Object.assign({players:4,level:'hard',speed:'normal',vol:'high',vib:true,music:false,oneTap:false,auto:false,dim:true,sort:'asc',back:'indigo',lang:'mix',voice:true,deal:'natural',lastRule:'away',freeFirst:true,name:''},saved);
-if(S.level==='smart')S.level='hard';if(!['mix','roman','ur','en'].includes(S.lang))S.lang='mix';if(!LEVELS[S.level])S.level='hard';
+const S=Object.assign({players:4,level:'hard',speed:'normal',vol:'high',vib:true,music:false,oneTap:false,auto:false,dim:true,sort:'asc',back:'indigo',lang:'mix',voice:'real',deal:'natural',lastRule:'away',freeFirst:true,name:''},saved);
+if(S.voice===true)S.voice='real';if(S.voice===false)S.voice='off';if(!['real','robot','off'].includes(S.voice))S.voice='real';if(S.level==='smart')S.level='hard';if(!['mix','roman','ur','en'].includes(S.lang))S.lang='mix';if(!LEVELS[S.level])S.level='hard';
 if(saved.vol===undefined&&saved.sound===false)S.vol='off';delete S.sound;
 const ST=Object.assign({played:0,bhabhi:0,first:0},load('bt-stats')||{});
 const saveS=()=>save('bt-set',S);
@@ -517,7 +533,7 @@ function impulse(a,dur,dec){const n=a.sampleRate*dur|0,b=a.createBuffer(2,n,a.sa
 function actx(){if(AC===null){try{AC=new(window.AudioContext||window.webkitAudioContext)();const a=AC,comp=a.createDynamicsCompressor();comp.threshold.value=-18;comp.knee.value=10;comp.ratio.value=4;comp.attack.value=.003;comp.release.value=.2;
  MS=a.createGain();MS.gain.value=VOL[S.vol];MS.connect(comp).connect(a.destination);
  BUS=a.createGain();BUS.connect(MS);const cv=a.createConvolver();cv.buffer=impulse(a,2.2,3);const wet=a.createGain();wet.gain.value=.2;BUS.connect(cv);cv.connect(wet).connect(MS);
- MUS=a.createGain();MUS.gain.value=.5;MUS.connect(BUS);OUT=BUS}catch(e){AC=false}}
+ MUS=a.createGain();MUS.gain.value=.5;MUS.connect(BUS);OUT=BUS;setTimeout(()=>{preloadSfx();preloadVoices()},0)}catch(e){AC=false}}
  if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});return AC||null}
 function setVol(){if(MS)MS.gain.value=VOL[S.vol];updMusic()}
 const R_=(a,b)=>a+Math.random()*(b-a);
@@ -587,13 +603,70 @@ const SND={
  lose:(a,t)=>{for(let i=0;i<22;i++)noise(a,{t:t+i*.045*(1-i/60),d:.04,f:1300,q:.8,g:.06+i*.013});dhol(a,t+1,.9);wahTrombone(a,t+1.2);laugh(a,t+2.8,1,7);laugh(a,t+2.95,1.3,6);laugh(a,t+3.1,.8,6)}};
 function snd(k,o={}){if(S.vol==='off'||(G&&G.fast&&!['win','lose','fan'].includes(k)))return;try{const a=actx();if(!a||!SND[k])return;const t=a.currentTime+.012;
  let pn=null;if(o.pan&&a.createStereoPanner){pn=a.createStereoPanner();pn.pan.value=Math.max(-1,Math.min(1,o.pan));pn.connect(BUS);OUT=pn}else OUT=BUS;
+ if(REAL[k]&&!(G&&G.fast)){OUT=BUS;const ok=REAL[k](o,o.d||0);if(ok){OUT=BUS;return}if(pn)OUT=pn}
  SND[k](a,t,o.d||0,R_(.9,1.1),o);OUT=BUS}catch(e){}}
 const panOf=pi=>{if(!G||pi===0)return 0;const p=G.players[pi],W=tbl.clientWidth||1;return ((p.sx||W/2)/W*2-1)*.75};
+
+/* ---------- recorded sounds (ElevenLabs) ---------- */
+const SB={},SBL={};
+const SFX_FILES=['place','slap','flick','deal','riffle','stack','dhol','sting','ooh','laugh','tabla','bhangra','knock'];
+const SBF=new Set();function loadBuf(n){if(SB[n]||SBL[n]||SBF.has(n)||!AC)return SBL[n];SBL[n]=fetch('snd/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no)=>AC.decodeAudioData(b,ok,no))).then(b=>{SB[n]=b;return b}).catch(()=>{SBL[n]=null;SBF.add(n)});return SBL[n]}
+function preloadSfx(){if(!AC)return;SFX_FILES.forEach(n=>loadBuf('s_'+n))}
+function playBuf(n,o={}){const a=AC,b=SB[n];if(!a||!b)return 0;try{const src=a.createBufferSource();src.buffer=b;src.playbackRate.value=o.rate||1;const g=a.createGain();g.gain.value=o.g??1;let node=src.connect(g);
+ if(o.pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=Math.max(-1,Math.min(1,o.pan));node=node.connect(p)}
+ node.connect(o.dry?MS:BUS);src.start(a.currentTime+.01+(o.when||0));return b.duration/(o.rate||1)}catch(e){return 0}}
+let LAUGH_T=0;
+/* real-sound versions of game sounds: return true if handled */
+const REAL={
+ place:(o,d)=>playBuf('s_place',{g:.9,when:d*.93,pan:o.pan,rate:R_(.95,1.06)}),
+ slap:(o,d)=>playBuf('s_slap',{g:1,when:d*.8,pan:o.pan,rate:R_(.95,1.05)}),
+ flick:(o,d)=>playBuf('s_flick',{g:.9,when:Math.max(0,d*.95-.25),pan:o.pan}),
+ dealCard:o=>playBuf('s_deal',{g:.55,pan:o.pan,rate:R_(.92,1.12)}),
+ riffle:o=>playBuf('s_riffle',{g:.8,pan:o.pan}),
+ gather:o=>playBuf('s_stack',{g:.75,pan:o.pan}),
+ pile:o=>playBuf('s_stack',{g:.4,pan:o.pan,rate:1.15}),
+ thulla:o=>{const x=playBuf('s_dhol',{g:1});playBuf('s_sting',{g:.75,when:.42});return x},
+ tease:o=>{const x=playBuf('s_ooh',{g:.85,pan:o.pan});if(x&&AC){const t=AC.currentTime+.9;OUT=BUS;wahTrombone(AC,t)}return x},
+ laugh:o=>{const now=Date.now();if(now-LAUGH_T<2200)return 1;LAUGH_T=now;return playBuf('s_laugh',{g:.75,rate:R_(.97,1.05)})},
+ ikka:o=>playBuf('s_tabla',{g:.85,pan:o.pan}),
+ start:()=>playBuf('s_bhangra',{g:.85}),
+ fan:()=>playBuf('s_bhangra',{g:.8}),
+ no:()=>playBuf('s_knock',{g:.8}),
+ win:()=>{const x=playBuf('s_bhangra',{g:.9});if(x&&AC){OUT=BUS;claps(AC,AC.currentTime+2.8,90,2);playBuf('s_laugh',{g:.55,when:3.2})}return x}
+};
+/* voice packs: one recorded voice per computer player */
+const V=(f,u,r,e)=>({f,u,r,e});
+const VP={
+ horse:{who:'Punjabi guy',lang:'pa',ev:{
+  give:[V('raqib0','اوئے ہوئے! ٹُھلّا!','Oye hoye! Thulla!','Oye hoye! Thulla!'),V('raqib1','لَے فیر، ٹُھلّا!','Lai fer, thulla!','There you go, thulla!'),V('raqib2','ٹُھلّا! ہُن چُک پَتّے، مِترا!','Thulla! Hun chukk patte, mitra!','Thulla! Now pick them up, friend!'),V('raqib3','آ گیا ٹُھلّا!','Aa gaya thulla!','Here comes the thulla!'),V('raqib4','کی حال اے؟ ٹُھلّا!','Ki haal ae? Thulla!','How are you? Thulla!')],
+  tease:[V('raqib5','ہاہاہا!','Hahaha!','Hahaha!')],take:[V('raqib6','اوہ نئیں یار!','Oh nai yaar!','Oh no, man!')],safe:[V('raqib7','بَچ گیا!','Bach gaya!','I escaped!')],last:[V('raqib8','بَس اِک پَتّا رہ گیا!','Bas ik patta reh gaya!','Just one card left!')],
+  chant:[V('pabi0','پابی! پابی! پابی!','Pabi! Pabi! Pabi!','Bhabhi! Bhabhi! Bhabhi!'),V('pabi1','اوئے ہوئے! پابی بَن گیا!','Oye hoye! Pabi ban gaya!','Oho! Became the Bhabhi!'),V('pabi2','ہاہاہا! پابی جی!','Hahaha! Pabi ji!','Hahaha! Bhabhi ji!'),V('pabi3','لَے فیر، پابی!','Lai fer, Pabi!','There you go, Bhabhi!')]}},
+ peacock:{who:'Urdu lady',lang:'ur',ev:{
+  give:[V('hina0','لو جی، ٹُھلّا!','Lo ji, thulla!','Here you go, thulla!')],take:[V('hina1','ہائے اللہ! ٹُھلّا مِل گیا!','Haye Allah! Thulla mil gaya!','Oh God! I got a thulla!'),V('hina2','اُف! نہیں یار!','Uff! Nahi yaar!','Ugh! No way!')],
+  safe:[V('hina3','شُکر ہے، بَچ گئی!','Shukar hai, bach gayi!','Thank God, I escaped!'),V('hina7','واہ! مَیں جِیت گئی!','Wah! Main jeet gayi!','Wow! I won!')],last:[V('hina4','بَس ایک پَتّا باقی!','Bas aik patta baqi!','Just one card left!')],
+  tease:[V('hina5','ہاہاہا!','Hahaha!','Hahaha!')],chant:[V('hina6','بھابھی! بھابھی!','Bhabhi! Bhabhi!','Bhabhi! Bhabhi!')]}},
+ elephant:{who:'Desi uncle',lang:'ur',ev:{
+  give:[V('amjid0','اَرے بیٹا، یہ لو ٹُھلّا!','Arey beta, ye lo thulla!','Here, son, take a thulla!'),V('amjid1','ہاہاہا! بیٹا جی، ٹُھلّا!','Hahaha! Beta ji, thulla!','Hahaha! Thulla, my boy!')],take:[V('amjid2','لا حول ولا! پھر ٹُھلّا؟','La hawla wala! Phir thulla?','Oh dear! Another thulla?')],
+  safe:[V('amjid3','اَلحمدُللہ، بَچ گئے!','Alhamdulillah, bach gaye!','Thank God, I am safe!'),V('amjid7','دیکھا؟ تَجرِبہ کام آیا!','Dekha? Tajurba kaam aaya!','See? Experience wins!')],last:[V('amjid4','بَس ایک پَتّا رہ گیا، بیٹا!','Bas aik patta reh gaya, beta!','Just one card left, son!')],
+  tease:[V('amjid5','ہاہاہا!','Hahaha!','Hahaha!')],chant:[V('amjid6','بھابھی! بھابھی!','Bhabhi! Bhabhi!','Bhabhi! Bhabhi!')]}},
+ deer:{who:'Desi English guy',lang:'en',ev:{
+  give:[V('fareed0','','','Take that! Thulla!'),V('fareed1','','','Oh ho ho! You got a thulla, my friend!')],take:[V('fareed2','','','Oh no, not again, yaar!')],safe:[V('fareed3','','',"Phew! I'm safe!"),V('fareed7','','','Yes! I won!')],
+  last:[V('fareed4','','','Just one card left!')],tease:[V('fareed5','','','Hahaha!')],chant:[V('fareed6','','','Bhabhi! Bhabhi!')]}},
+ fish:{who:'English lady',lang:'en',ev:{
+  give:[V('maya0','','',"Oopsie! Here's your thulla, my dear!"),V('maya1','','','Hehe, thulla for you!')],take:[V('maya2','','',"Seriously? That's not fair!")],safe:[V('maya3','','',"Ooh, close one! I'm out!"),V('maya7','','','Winner, winner!')],
+  last:[V('maya4','','','Last card, everyone!')],tease:[V('maya5','','','Hahaha!')],chant:[V('maya6','','','Bhabhi! Bhabhi!')]}}
+};
+const ME_LINES=[V('me0','آ لَے چُکّ ٹُھلّا!','Aa ley chokk thulla!','Here, pick up this thulla!'),V('me1','تیری ماری ڈِگّی سالیا!','Teri mari diggi salya!','Your bad luck fell on you!'),V('me2','او یار مُعافی دے دے پائییی!','O yar maafi de de payiii!','Oh man, forgive me, brother!'),V('me3','تُو تے پِچھے اِی پَے گیا یار!','Tu tey pichey ee pay gaya yar!','You are always after me, man!'),V('me4','ٹُھلّاااا!','Thullaaaaaa!','Thullaaaaaa!')];
+const LEV=new Map();
+function preloadVoices(){if(!AC||!G)return;G.players.forEach(p=>{const pk=VP[p.ani];if(pk)Object.values(pk.ev).flat().forEach(c=>loadBuf('v_'+c.f))});ME_LINES.forEach(c=>loadBuf('v_'+c.f))}
+let VBUSY=0;
+function voiceOK(pk){if(S.voice!=='real'||!pk)return false;return pk.lang==='en'?S.lang!=='ur'&&S.lang!=='roman':S.lang!=='en'}
+function clipText(c,pk,p){if(pk.lang==='en')return {k:'e',t:c.e};const k=S.lang==='ur'?'u':S.lang==='roman'?'r':(p&&p.lng==='r'?'r':'u');return {k,t:k==='u'?c.u:c.r}}
 /* voices */
 let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}};try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 const vFind=(...pre)=>{for(const p of pre){const v=VOICES.find(x=>x.lang&&x.lang.replace('_','-').toLowerCase().startsWith(p));if(v)return v}return null};
 const PITCH={peacock:1.45,elephant:.6,horse:.9,fish:1.25,deer:1.1};
-function speak(l,k,p){if(!S.voice||S.vol==='off'||!window.speechSynthesis||G&&G.fast)return;try{
+function speak(l,k,p){if(S.voice!=='robot'||S.vol==='off'||!window.speechSynthesis||G&&G.fast)return;try{
  if(speechSynthesis.pending)return;
  let text=k==='u'?l.u:k==='r'?l.r:l.e,v=null;
  if(k==='u'){v=vFind('ur');if(!v){text=l.r;v=vFind('en-in','hi','en')}}else if(k==='r')v=vFind('en-in','hi','en');else v=vFind('en-in','en-gb','en');
@@ -728,19 +801,32 @@ const lineHTML=(l,k)=>k==='u'?`<span class="u" lang="ur">${l.u}</span>`:`<span c
 let toastT;function toast(h,ms=1800){const e=$('#toast');e.innerHTML=h;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),ms)}
 const toastL=(l,extra='',ms=2200)=>{const k=pickLang(null);toast((k==='u'?`<span class="u" lang="ur">${l.u}</span>`:k==='r'?l.r:l.e)+(extra?' '+extra:''),ms)};
 const ovl=(a,b)=>!(a.right<b.left-4||a.left>b.right+4||a.bottom<b.top-4||a.top>b.bottom+4);
-function say(pi,l,tries=0){
+function say(pi,l0,tries=0){let l=l0;
  if(!G||pi===0||G.fast)return;const e=document.querySelector('#st'+pi+' .bub');if(!e)return;
- const k=pickLang(G.players[pi]),run=RUN;
+ let k=pickLang(G.players[pi]);const run=RUN,P_=G.players[pi],pk=VP[P_.ani],ev=LEV.get(l);let clip=null;
+ if(voiceOK(pk)&&ev&&pk.ev[ev]&&S.vol!=='off'){clip=pickOne(pk.ev[ev]);if(!SB['v_'+clip.f]){loadBuf('v_'+clip.f);clip=null}}
+ if(clip){const ct=clipText(clip,pk,P_);k=ct.k;l={u:ct.t,r:ct.t,e:ct.t}}
  const others=[...document.querySelectorAll('.bub.on')].filter(b=>b!==e).map(b=>b.getBoundingClientRect()),tr=tbl.getBoundingClientRect(),avs=[...document.querySelectorAll('.seat')].filter(x=>x!==e.closest('.seat')).map(x=>x.querySelector('.ava').getBoundingClientRect());
  clearTimeout(e._t);e.classList.remove('on','pl','pb');e.innerHTML=lineHTML(l,k);
  const seat=e.closest('.seat'),rt=seat.classList.contains('rt'),order=rt?['pl','pb','pr']:['pr','pb','pl'];let ok=null;
  for(const obs of [others.concat(avs),others]){for(const c of order){if(c!=='pr')e.classList.add(c);e.classList.add('meas');const r=e.getBoundingClientRect();e.classList.remove('meas');
   if(r.left>=tr.left+2&&r.right<=tr.right-2&&r.top>=tr.top+2&&r.bottom<=tr.bottom-2&&!obs.some(o=>ovl(o,r))){ok=c;break}
   e.classList.remove(c)}if(ok)break}
- if(!ok){if(tries<4)setTimeout(()=>{if(run===RUN)say(pi,l,tries+1)},650);return}
- void e.offsetWidth;seat.style.zIndex=8;e.classList.add('on');speak(l,k,G.players[pi]);
- e._t=setTimeout(()=>{e.classList.remove('on');seat.style.zIndex=''},1800);
+ if(!ok){if(tries<4)setTimeout(()=>{if(run===RUN)say(pi,l0,tries+1)},650);return}
+ void e.offsetWidth;seat.style.zIndex=8;e.classList.add('on');let hold=1800;if(clip){const d=playVoice(clip,G.players[pi]);if(d)hold=Math.max(hold,d*1000+500)}else speak(l,k,G.players[pi]);
+ e._t=setTimeout(()=>{e.classList.remove('on');seat.style.zIndex=''},hold);
 }
+function playVoice(c,p){if(!AC)return 0;const now=AC.currentTime;if(VBUSY-now>1.1)return 0;const delay=Math.max(0,VBUSY-now);
+ const d=playBuf('v_'+c.f,{g:1.15,dry:true,pan:p?panOf(p.i)*.8:0,when:delay});if(d)VBUSY=now+delay+d+.08;return d?d+delay:0}
+[['give','give'],['take','take'],['tease','tease'],['big','tease'],['last','last'],['safe','safe'],['bh','take'],['bhT','chant'],['bhMe','chant']].forEach(([lk,ev])=>LINES[lk].forEach(x=>LEV.set(x,ev)));
+/* your own lines */
+let meBubT=0,meBusy=0;
+function buildSay(){$('#sayMenu').innerHTML='<div class="hd">Say it out loud</div>'+ME_LINES.map((c,i)=>`<button role="menuitem" data-i="${i}"><span>${esc(c.r)}</span><span class="u" lang="ur">${c.u}</span></button>`).join('')}
+function sayMenu(on){const m=$('#sayMenu'),b=$('#bSay');on=on??!m.classList.contains('on');m.classList.toggle('on',on);b.setAttribute('aria-expanded',String(on));if(on){actx();preloadVoices();ME_LINES.forEach(c=>loadBuf('v_'+c.f));const f=m.querySelector('button');f&&f.focus({preventScroll:true})}}
+function meSay(i){const c=ME_LINES[i];if(!c)return;sayMenu(false);const e=$('#meBub');e.innerHTML=`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+ let d=0;if(S.vol!=='off'){actx();const go=()=>{if(SB['v_'+c.f]){d=playBuf('v_'+c.f,{g:1.2,dry:true});if(AC)VBUSY=Math.max(VBUSY,AC.currentTime+d)}};go();if(!d&&SBL['v_'+c.f])SBL['v_'+c.f].then(go)}
+ buzz(15);clearTimeout(meBubT);meBubT=setTimeout(()=>e.classList.remove('on'),Math.max(2000,(d||1.6)*1000+600));
+ if(G&&!G.over&&Math.random()<.55&&(i===0||i===1||i===4)){const opp=active().filter(q=>!q.human);if(opp.length){const q=pickOne(opp);setTimeout(()=>{if(G&&!G.fast)say(q.i,pickOne(LINES.take))},Math.max(1300,(d||1.4)*1000+250))}}}
 function mood(i,cls,ms){const e=i===0?$('#mechip'):document.getElementById('st'+i);if(!e||G.fast)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)}
 
 /* ---------- animation ---------- */
@@ -837,7 +923,7 @@ function newGame(opt={}){
  if(pc)DEALER=pc.dl;else DEALER=DEALER<0||DEALER>=N?Math.random()*N|0:(DEALER+1)%N;
  const sd=pc?[pc.a,pc.b]:newSeed();
  G={N,players:[{i:0,name:myName(),human:true,hand:[],out:false,place:0}],waste:[],trick:[],lead:null,order:[],pos:0,turn:-1,firstLead:true,first:!!S.freeFirst,rules:{last:S.lastRule,free:!!S.freeFirst},places:[],voids:[],known:[],fast:false,bhabhi:-1,winId:null,newIds:null,dealt:null,dealer:DEALER,seed:String(Math.random()).slice(2,8),sd,code:mkCode(N,DEALER,sd[0],sd[1]),ani:an,start:null};
- const lk=shuffle(LK.slice());an.forEach((a,k)=>G.players.push({i:k+1,name:a.n,ani:a.k,human:false,hand:[],out:false,place:0,lng:lk[k%3]}));
+ const lk=shuffle(LK.slice());an.forEach((a,k)=>{const pk=VP[a.k];G.players.push({i:k+1,name:a.n,ani:a.k,human:false,hand:[],out:false,place:0,lng:pk&&pk.lang==='en'?'e':pk?(Math.random()<.5?'u':'r'):lk[k%3]})});preloadVoices();
  for(let i=0;i<N;i++){G.voids.push(new Set());G.known.push(new Set())}
  handEls.forEach(e=>e.remove());handEls.clear();$('#petals').innerHTML='';
  closeAll();$('#start').classList.remove('on');
@@ -1189,10 +1275,12 @@ $('#bSnd').onclick=()=>{if(S.vol==='off')S.vol=lastVol;else{lastVol=S.vol;S.vol=
 let newArm=0;$('#bNew').onclick=e=>{if(G&&!G.over&&Date.now()-newArm>2500){newArm=Date.now();e.currentTarget.textContent='Tap again to restart';setTimeout(()=>$('#bNew').textContent='New game',2500);return}$('#bNew').textContent='New game';go()};
 $('#bQuit').onclick=()=>{RUN++;if(pick){pick.rej(ABORT);pick=null}closeAll();$('#start').classList.add('on')};
 let resetArm=0;$('#bReset').onclick=e=>{if(Date.now()-resetArm>2500){resetArm=Date.now();e.currentTarget.textContent='Tap again to reset';setTimeout(()=>$('#bReset').textContent='Reset my stats',2500);return}ST.played=ST.bhabhi=ST.first=0;save('bt-stats',ST);$('#bReset').textContent='Stats reset';$('#stats1').textContent=statsLine()};
+buildSay();$('#bSay').onclick=e=>{e.stopPropagation();sayMenu()};$('#sayMenu').onclick=e=>{const b=e.target.closest('button');if(b)meSay(+b.dataset.i)};document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sayMenu,#bSay'))sayMenu(false)});
 $('#bHint').onclick=()=>{if(!pick){setStatus(G&&!G.over?'Hints work on your turn.':'Start a game first.',1);return}const c=aiChoose(0,S.level==='expert'?'expert':'hard');sel=c.id;renderHand();setStatus(`Hint: play the ${cname(c)}. Tap it to play.`,1);snd('hint')};
 $('#bSkip').onclick=()=>{if(G){G.fast=true;$('#bSkip').hidden=true;setStatus('Skipping to the end…')}};
 document.addEventListener('keydown',e=>{
  if(e.target&&e.target.tagName==='INPUT')return;
+ if(e.key==='Escape'&&$('#sayMenu').classList.contains('on')){sayMenu(false);$('#bSay').focus();return}
  if(e.key==='Escape'){const o=['settings','seen','rules','menu'].find(k=>$('#'+k).classList.contains('on'));if(o)closeOv(o);else if(G&&!anyOpen())openOv('menu');return}
  if(anyOpen()||!pick)return;
  const ids=sortedHand().filter(c=>pick.legal.some(l=>l.id===c.id)).map(c=>c.id);
@@ -1216,7 +1304,7 @@ new ResizeObserver(relayout).observe(tbl);addEventListener('resize',relayout);
 if(document.fonts)document.fonts.ready.then(relayout);
 layout();
 
-window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},_:{SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
+window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
