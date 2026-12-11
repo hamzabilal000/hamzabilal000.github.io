@@ -1521,7 +1521,7 @@ $('#mpA').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)retur
 $('#bMpGo').onclick=mpStart;
 function olOpen(code){$('#olName').value=S.name||'';$('#olCode').value=code||'';olMsg('');if(ON.code){olView('lobby');return}$('#online').dataset.v='home';closeAll();$('#start').classList.remove('on');$('#online').classList.add('on');snd('open');setTimeout(()=>{const f=code?$('#olGo'):$('#olName');f.focus({preventScroll:true})},60)}
 $('#bOnline').onclick=()=>olOpen();
-if(!FBCFG&&!MOCK)$('#bOnline').style.display='none';
+if((!FBCFG||!/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))&&!MOCK)$('#bOnline').style.display='none';
 $('#olMake').onclick=()=>olCreate().catch(e=>olMsg('Something went wrong. Try again.',1));
 $('#olGo').onclick=()=>olJoin().catch(e=>olMsg('Something went wrong. Try again.',1));
 $('#olCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#olGo').click()});
