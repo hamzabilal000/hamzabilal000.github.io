@@ -57,6 +57,8 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
 <header>
   <button class="ib" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="3" cy="7" r=".6" fill="currentColor"/><circle cx="3" cy="12" r=".6" fill="currentColor"/><circle cx="3" cy="17" r=".6" fill="currentColor"/></svg></button>
   <div class="ttl">Bhabhi Thulla<small lang="ur">بھابی ٹھلا</small></div>
+  <button class="ib olOnly" id="bMic" aria-label="Voice chat: join" data-st="off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" fill-opacity=".15"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/><path class="slash" d="M4 4l16 16"/></svg></button>
+  <button class="ib olOnly" id="bChat" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H10l-4.5 4V16H4z" fill="currentColor" fill-opacity=".15"/></svg><b class="badge" id="chatBadge" hidden>0</b></button>
   <button class="ib" id="bSeen" aria-label="Seen cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="7" height="9" rx="1.2"/><rect x="14" y="4" width="7" height="9" rx="1.2"/><rect x="8.5" y="11" width="7" height="9" rx="1.2" fill="#0f1631"/><path d="M10.5 15.5h3" stroke-linecap="round"/></svg></button>
   <button class="ib" id="bSnd" aria-label="Sound on or off" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".2"/><path class="on" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
 </header>
@@ -158,7 +160,34 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
 .t3{transform-style:preserve-3d}
 .t3>div{position:absolute;inset:0;border-radius:8%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:-2px 4px 12px rgba(0,0,0,.45)}
 .t3>.b{transform:rotateY(180deg)}
-#srow{position:relative}#result .btn:disabled{opacity:.6;filter:saturate(.5)}
+#srow{position:relative}
+.olOnly{display:none!important}body.ol .olOnly{display:grid!important}
+body.ol .ttl small{display:none}@media (max-width:420px){body.ol .ttl{font-size:18px}}
+.ib{position:relative}.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:800 11px/18px Mukta,sans-serif;padding:0 4px;box-shadow:0 0 0 2px var(--ind)}.badge[hidden]{display:none}
+#olChatBtn{position:relative}#olChatBtn .badge{top:-6px;right:-4px}
+#bMic .slash{display:none}#bMic[data-st=off]{opacity:.75}#bMic[data-st=muted] .slash{display:inline}#bMic[data-st=muted]{color:var(--terra)}
+#bMic[data-st=on]{background:var(--leaf);color:#fff}#bMic.talk{box-shadow:0 0 0 3px var(--yel)}
+#chat{position:fixed;left:0;right:0;bottom:0;z-index:66;max-width:560px;margin:0 auto;height:min(78vh,620px);background:var(--cream);color:#231f20;border-radius:18px 18px 0 0;box-shadow:0 0 0 3px var(--terra),0 -10px 40px rgba(0,0,0,.55);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#chat.on{transform:none}
+.chHead{display:flex;align-items:center;justify-content:space-between;font:400 22px 'Yatra One',serif;color:var(--ind)}.chHead .x{position:static}
+.vcBox{background:rgba(31,44,94,.07);border-radius:12px;padding:8px 10px;margin:4px 0 8px}
+.vcTop{display:flex;align-items:center;justify-content:space-between}.vcT{font-weight:800;color:var(--terra)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:15px;margin:0;width:auto}
+.vcList{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vcList:empty{display:none}
+.vcList span{color:var(--ind);display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:16px;padding:3px 10px;font-weight:700;font-size:14px}
+.vcList span i{width:8px;height:8px;border-radius:50%;background:#bbb}.vcList span.talk i{background:var(--leaf);box-shadow:0 0 0 3px rgba(47,111,79,.3)}.vcList span.mute{opacity:.6}
+.vcNote{margin:6px 0 0;font-size:13px}
+.chList{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+.chList .m{max-width:82%;align-self:flex-start;background:#fff;color:#231f20;border-radius:14px 14px 14px 4px;padding:5px 10px 7px;font-size:15px;line-height:1.35;box-shadow:0 1px 2px rgba(0,0,0,.12);word-wrap:break-word}
+.chList .m b{display:block;font-size:12px;color:var(--terra)}.chList .m.me{align-self:flex-end;background:var(--ind);color:var(--cream);border-radius:14px 14px 4px 14px}.chList .m.me b{color:var(--yel)}
+.chList .sys{align-self:center;font-size:12px;color:#7a6a50;font-weight:700}
+.chList:empty::before{content:'No messages yet. Say hi!';color:#8a7a5f;text-align:center;margin:auto}
+.chQuick{display:flex;gap:6px;overflow-x:auto;padding:6px 0;scrollbar-width:none}.chQuick button{flex:none;border:0;border-radius:16px;background:rgba(31,44,94,.1);color:var(--ind);font:700 14px Mukta,sans-serif;padding:6px 11px;min-height:34px}
+.chForm{display:grid;grid-template-columns:1fr auto;gap:8px}.chForm .inp{margin:0}
+.seat .ava.talk,#mechip.talk{box-shadow:0 0 0 3px var(--leaf),0 0 16px rgba(120,220,150,.7);border-radius:50%}
+.seat .cbub{position:absolute;left:50%;top:-6px;transform:translate(-50%,-100%);z-index:9;background:#fff;color:var(--ind);font:700 14px/1.3 Mukta,sans-serif;padding:5px 10px;border-radius:12px;width:max-content;max-width:180px;box-shadow:0 3px 10px rgba(0,0,0,.4);pointer-events:none;animation:cb 4s forwards}
+@keyframes cb{0%{opacity:0;transform:translate(-50%,-90%)}8%{opacity:1;transform:translate(-50%,-100%)}85%{opacity:1}100%{opacity:0}}
+#result .btn:disabled{opacity:.6;filter:saturate(.5)}
 .olb{background:var(--ind)!important;box-shadow:0 0 0 2px var(--yel) inset!important}
 #online{z-index:62}
 #online[data-v=home] .olLobby,#online[data-v=lobby] .olHome{display:none}
@@ -315,9 +344,21 @@ body.mp #mechip #meName{display:block!important;max-width:84px}
         <button class="btn" id="olStart" disabled>Start game</button>
       </div>
       <div id="olGuestBox"><p class="note olWait" id="olWaitHost"></p></div>
+      <button class="btn alt" id="olChatBtn">Chat &amp; voice<b class="badge" id="chatBadge2" hidden>0</b></button>
       <button class="btn alt" id="olLeave">Leave room</button>
     </div>
   </div>
+</div>
+<div id="chat" role="dialog" aria-label="Chat and voice">
+  <div class="chHead"><b>Chat</b><button class="x" id="chX" aria-label="Close chat">×</button></div>
+  <div class="vcBox">
+    <div class="vcTop"><span class="vcT">Voice</span><button class="btn sm" id="vcJoin">Join voice</button></div>
+    <div class="vcList" id="vcList"></div>
+    <p class="note vcNote" id="vcNote">Talk to everyone in the room. Your phone will ask to use the microphone.</p>
+  </div>
+  <div class="chList" id="chList" aria-live="polite"></div>
+  <div class="chQuick" id="chQuick"></div>
+  <form class="chForm" id="chForm" autocomplete="off"><input class="inp" id="chIn" maxlength="200" placeholder="Type a message…" aria-label="Message" enterkeyhint="send"><button class="btn sm" id="chSend" type="submit">Send</button></form>
 </div>
 <div id="olHostOff" hidden>The host's internet dropped — waiting for them to come back…</div>
 <div class="ov" id="multi" role="dialog" aria-label="Play with friends">
@@ -992,8 +1033,8 @@ async function olEnter(){olStop();ON.moves={};ON.gStarted=0;
  try{history.replaceState(null,'','?room='+ON.code+(MOCK?'&mock=1':''))}catch(e){}
  ON.unsub.push(DB.on(rp(),r=>olRoom(r)));
  ON.unsub.push(DB.onAdd(rp('ch'),(k,m)=>olChat(m)));
- olView('lobby')}
-function olStop(){ON.unsub.forEach(f=>{try{f()}catch(e){}});ON.unsub=[];if(ON.mvUn){try{ON.mvUn()}catch(e){}ON.mvUn=null}}
+ olRoomExtras();olView('lobby')}
+function olStop(){ON._ex=0;ON.unsub.forEach(f=>{try{f()}catch(e){}});ON.unsub=[];if(ON.mvUn){try{ON.mvUn()}catch(e){}ON.mvUn=null}}
 function olView(v){$('#online').dataset.v=v;if(!$('#online').classList.contains('on')){closeAll();$('#start').classList.remove('on');$('#online').classList.add('on')}}
 function olPeople(r){return Object.entries(r&&r.ppl||{}).map(([u,p])=>({u,...p})).filter(p=>p.on).sort((a,b)=>(a.t||0)-(b.t||0))}
 function olRoom(r){ON.room=r;if(!r)return;
@@ -1050,7 +1091,7 @@ function olChat(m){if(!G||!G.online||!m||m.g!==G.online.gid||m.s===G.online.mySe
  let d=0;if(S.vol!=='off'){actx();loadBuf('v_'+c.f);const go=()=>{d=playVoice(c,G.players[m.s])};if(SB['v_'+c.f])go();else if(SBL['v_'+c.f])SBL['v_'+c.f].then(go)}
  e._t=setTimeout(()=>e.classList.remove('on'),Math.max(2200,(d||1.6)*1000+600))}
 function onlineResult(){if(!G||!G.online)return;const h=G.online.host;$('#bAgain').disabled=!h;$('#bAgain').textContent=h?'Play again (everyone)':'Waiting for the host to start again…';$('#bReplay').style.display='none';$('#bSet').textContent='Leave room'}
-async function olLeave(quiet){const wasHost=ON.host,code=ON.code;olStop();RUN++;if(pick){pick.rej(ABORT);pick=null}
+async function olLeave(quiet){const wasHost=ON.host,code=ON.code;olExtrasOff();olStop();RUN++;if(pick){pick.rej(ABORT);pick=null}
  if(DB&&code){try{await DB.update(`rooms/${code}/ppl/${ON.uid}`,{on:false});if(wasHost)await DB.update(`rooms/${code}`,{st:'closed'})}catch(e){}}
  ON.code=null;ON.room=null;ON.host=false;try{history.replaceState(null,'',location.pathname+(MOCK?'?mock=1':''))}catch(e){}
  G=null;$('#bAgain').disabled=false;$('#bAgain').textContent='Play again';$('#bReplay').style.display='';$('#bSet').textContent='Main screen';$('#olHostOff').hidden=true;
@@ -1059,6 +1100,62 @@ function olShare(how){const url=location.origin+location.pathname+'?room='+ON.co
  if(how==='wa'){open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+url),'_blank');return}
  if(how==='share'&&navigator.share){navigator.share({title:'Bhabhi Thulla',text:txt,url}).catch(()=>{});return}
  const done=()=>toast('Link copied — send it to your friends.',1800);if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)}
+/* ---------- CHAT + VOICE (online rooms) ---------- */
+const CH={open:false,unread:0,seen:new Set(),lastSend:0,joinT:0};
+const QUICK=['😂','Thulla!','Well played!','Jaldi karo!','Oye hoye!','Uff 🙈','GG','🙏'];
+function chInit(){$('#chQuick').innerHTML=QUICK.map(q=>`<button type="button">${esc(q)}</button>`).join('')}
+function chBadge(){[$('#chatBadge'),$('#chatBadge2')].forEach(b=>{b.textContent=CH.unread>9?'9+':CH.unread;b.hidden=!CH.unread})}
+function chOpen(on){on=on??!CH.open;CH.open=on;$('#chat').classList.toggle('on',on);if(on){CH.unread=0;chBadge();const l=$('#chList');l.scrollTop=l.scrollHeight;setTimeout(()=>{if(matchMedia('(pointer:fine)').matches)$('#chIn').focus({preventScroll:true})},250)}}
+function seatOfUid(u){if(!G||!G.online)return -1;const p=G.players.find(q=>q.uid===u);return p?p.i:-1}
+function chMsg(k,m){if(!m||CH.seen.has(k))return;CH.seen.add(k);if((m.t||0)<CH.joinT-6*3600e3)return;
+ const me=m.u===ON.uid,l=$('#chList'),d=document.createElement('div');d.className='m'+(me?' me':'');d.innerHTML=`<b>${esc(me?'You':m.n||'?')}</b>${esc(String(m.x||'').slice(0,200))}`;
+ const atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<40;l.appendChild(d);while(l.children.length>120)l.firstChild.remove();if(atEnd||me)l.scrollTop=l.scrollHeight;
+ if(me||(m.t||0)<CH.joinT-2000)return;
+ if(!CH.open){CH.unread++;chBadge();snd('tick');const si=seatOfUid(m.u),st=si>=0&&si!==V?$('#st'+si):null;
+  if(st){const b=document.createElement('div');b.className='cbub';b.textContent=String(m.x).slice(0,80);st.appendChild(b);setTimeout(()=>b.remove(),4100)}
+  else if(!G||!G.online)toast(`${esc(m.n)}: ${esc(String(m.x).slice(0,60))}`,2200)}}
+async function chSend(x){x=String(x||'').trim().slice(0,200);if(!x||!ON.code||!DB)return;const now=Date.now();if(now-CH.lastSend<700)return;CH.lastSend=now;
+ try{await DB.set(rp('msg/'+now+'_'+ON.uid.slice(0,6)),{u:ON.uid,n:S.name||myName(),x,t:now})}catch(e){toast('Message not sent. Check your internet.',1800)}}
+/* voice: each phone connects straight to each other phone; Firebase only passes the connection setup */
+const VCH={on:false,muted:false,stream:null,pcs:{},auds:{},q:{},an:{},raf:0,members:{}};
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+function vcSig(to,t,d){return DB.set(rp(`rtc/${to}/${Date.now()}_${Math.random().toString(36).slice(2,7)}`),{f:ON.uid,t,d:JSON.stringify(d)}).catch(()=>{})}
+async function vcJoin(){if(VCH.on||!ON.code)return;actx();
+ try{VCH.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){VCH.stream=null;toast('No microphone access — you can still listen.',2600)}
+ VCH.on=true;VCH.muted=!VCH.stream;try{await DB.set(rp('rtc/'+ON.uid),null)}catch(e){}
+ await DB.presence(rp('vc/'+ON.uid),{n:S.name||myName(),m:VCH.muted},null);
+ ON.unsub.push(DB.onAdd(rp('rtc/'+ON.uid),(k,m)=>vcOnSig(m)));
+ if(VCH.stream)vcMeter('me',VCH.stream);vcUI();snd('ui');if(!VCH.raf)vcLoop()}
+function vcLeave(){if(!VCH.on)return;VCH.on=false;Object.keys(VCH.pcs).forEach(vcDrop);if(VCH.stream)VCH.stream.getTracks().forEach(t=>t.stop());VCH.stream=null;delete VCH.an.me;
+ if(DB&&ON.code)DB.set(rp('vc/'+ON.uid),null).catch(()=>{});vcUI()}
+function vcMute(){if(!VCH.on)return;if(!VCH.stream){toast('Your microphone is not allowed. Check your browser settings.',2400);return}VCH.muted=!VCH.muted;VCH.stream.getAudioTracks().forEach(t=>t.enabled=!VCH.muted);DB.update(rp('vc/'+ON.uid),{m:VCH.muted}).catch(()=>{});vcUI()}
+function vcMembers(v){VCH.members=v||{};if(VCH.on){for(const u of Object.keys(VCH.members))if(u!==ON.uid&&!VCH.pcs[u]&&ON.uid<u)vcPeer(u,true);for(const u of Object.keys(VCH.pcs))if(!VCH.members[u])vcDrop(u)}vcUI()}
+function vcPeer(u,init){const pc=new RTCPeerConnection(ICE);VCH.pcs[u]=pc;VCH.q[u]=[];
+ const tr=pc.addTransceiver('audio',{direction:'sendrecv'});if(VCH.stream)tr.sender.replaceTrack(VCH.stream.getAudioTracks()[0]);
+ pc.onicecandidate=e=>{if(e.candidate)vcSig(u,'ice',e.candidate)};
+ pc.ontrack=e=>{let a=VCH.auds[u];if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;document.body.appendChild(a);VCH.auds[u]=a}const st=e.streams[0]||new MediaStream([e.track]);a.srcObject=st;a.play().catch(()=>{});vcMeter(u,st)};
+ pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='failed'&&VCH.pcs[u]===pc){vcDrop(u);if(ON.uid<u&&VCH.on&&VCH.members[u])setTimeout(()=>{if(VCH.on&&!VCH.pcs[u]&&VCH.members[u])vcPeer(u,true)},2500)}vcUI()};
+ if(init)(async()=>{const o=await pc.createOffer();await pc.setLocalDescription(o);vcSig(u,'offer',pc.localDescription)})().catch(()=>{});
+ return pc}
+async function vcOnSig(m){if(!VCH.on||!m||!m.f)return;const u=m.f;let d;try{d=JSON.parse(m.d)}catch(e){return}
+ try{if(m.t==='offer'){let pc=VCH.pcs[u];if(pc){vcDrop(u)}pc=vcPeer(u,false);await pc.setRemoteDescription(d);for(const c of VCH.q[u].splice(0))await pc.addIceCandidate(c).catch(()=>{});const a=await pc.createAnswer();await pc.setLocalDescription(a);vcSig(u,'answer',pc.localDescription)}
+  else if(m.t==='answer'){const pc=VCH.pcs[u];if(pc&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d);for(const c of VCH.q[u].splice(0))await pc.addIceCandidate(c).catch(()=>{})}}
+  else if(m.t==='ice'){const pc=VCH.pcs[u];if(!pc)return;if(pc.remoteDescription)await pc.addIceCandidate(d).catch(()=>{});else VCH.q[u].push(d)}}catch(e){}}
+function vcDrop(u){const pc=VCH.pcs[u];if(pc){try{pc.close()}catch(e){}}delete VCH.pcs[u];const a=VCH.auds[u];if(a){a.srcObject=null;a.remove()}delete VCH.auds[u];delete VCH.an[u]}
+function vcMeter(u,st){if(!AC)return;try{const src=AC.createMediaStreamSource(st),an=AC.createAnalyser();an.fftSize=512;src.connect(an);VCH.an[u]={an,buf:new Uint8Array(an.fftSize),lvl:0}}catch(e){}}
+function vcLoop(){VCH.raf=requestAnimationFrame(vcLoop);if(!VCH.on)return;
+ for(const [u,o] of Object.entries(VCH.an)){o.an.getByteTimeDomainData(o.buf);let m=0;for(let i=0;i<o.buf.length;i+=4){const v=Math.abs(o.buf[i]-128);if(v>m)m=v}o.lvl=o.lvl*.8+(m>10?1:0)*.2;
+  const talk=o.lvl>.35&&!(u==='me'&&VCH.muted);if(talk!==o.talk){o.talk=talk;vcTalk(u==='me'?ON.uid:u,talk)}}}
+function vcTalk(u,on){const si=seatOfUid(u);if(si>=0){const el=si===V?$('#mechip'):document.querySelector('#st'+si+' .ava');if(el)el.classList.toggle('talk',on)}
+ if(u===ON.uid)$('#bMic').classList.toggle('talk',on);const c=document.querySelector(`#vcList [data-u="${u}"]`);if(c)c.classList.toggle('talk',on)}
+function vcUI(){const b=$('#bMic');b.dataset.st=!VCH.on?'off':VCH.muted?'muted':'on';b.setAttribute('aria-label',!VCH.on?'Voice chat: join':VCH.muted?'Voice chat: unmute':'Voice chat: mute');
+ $('#vcJoin').textContent=VCH.on?'Leave voice':'Join voice';
+ const mem=Object.entries(VCH.members||{});$('#vcList').innerHTML=mem.map(([u,p])=>`<span data-u="${u}" class="${p.m?'mute':''}${VCH.an[u===ON.uid?'me':u]&&VCH.an[u===ON.uid?'me':u].talk?' talk':''}"><i></i>${esc(u===ON.uid?'You':p.n||'?')}${p.m?' 🔇':''}</span>`).join('');
+ const conn=Object.values(VCH.pcs).filter(pc=>pc.connectionState==='connected').length,want=mem.filter(([u])=>u!==ON.uid).length;
+ $('#vcNote').textContent=!VCH.on?(mem.length?`${mem.length} in voice. Tap Join voice to talk with them.`:'Talk to everyone in the room. Your phone will ask to use the microphone.'):VCH.muted&&!VCH.stream?'Listening only — microphone not allowed.':want?`Connected to ${conn} of ${want}${conn<want?' — connecting…':''}.`:'You are in voice. Waiting for others to join.'}
+function olRoomExtras(){if(ON._ex)return;ON._ex=1;CH.joinT=Date.now();CH.seen.clear();$('#chList').innerHTML='';
+ ON.unsub.push(DB.onAdd(rp('msg'),(k,m)=>chMsg(k,m)));ON.unsub.push(DB.on(rp('vc'),v=>vcMembers(v)));document.body.classList.add('ol')}
+function olExtrasOff(){vcLeave();ON._ex=0;VCH.members={};document.body.classList.remove('ol');chOpen(false);CH.unread=0;chBadge()}
 function mood(i,cls,ms){const e=i===V?$('#mechip'):document.getElementById('st'+i);if(!e||G.fast)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)}
 
 /* ---------- animation ---------- */
@@ -1527,6 +1624,11 @@ $('#olGo').onclick=()=>olJoin().catch(e=>olMsg('Something went wrong. Try again.
 $('#olCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#olGo').click()});
 $('#olX').onclick=()=>{if(ON.code){if(G&&G.online&&!G.over){$('#online').classList.remove('on');return}olLeave()}else{$('#online').classList.remove('on');if(!G)$('#start').classList.add('on')}};
 $('#olLeave').onclick=()=>olLeave();
+chInit();$('#bChat').onclick=()=>chOpen();$('#olChatBtn').onclick=()=>chOpen(true);$('#chX').onclick=()=>chOpen(false);
+$('#chForm').onsubmit=e=>{e.preventDefault();const i=$('#chIn');chSend(i.value);i.value=''};
+$('#chQuick').onclick=e=>{const b=e.target.closest('button');if(b)chSend(b.textContent)};
+$('#vcJoin').onclick=()=>VCH.on?vcLeave():vcJoin();
+$('#bMic').onclick=()=>VCH.on?vcMute():vcJoin();
 $('#olTot').onclick=e=>{const b=e.target.closest('button');if(!b||!ON.host)return;S.olTot=+b.dataset.v;save('bt-set',S);DB.update(rp(),{tot:+b.dataset.v});snd('tick')};
 $('#olStart').onclick=()=>olHostStart();
 $('#olWa').onclick=()=>olShare('wa');$('#olSh').onclick=()=>olShare('share');$('#olCp').onclick=()=>olShare('copy');
@@ -1546,6 +1648,7 @@ buildSay();$('#bSay').onclick=e=>{e.stopPropagation();sayMenu()};$('#sayMenu').o
 $('#bHint').onclick=()=>{if(!pick){setStatus(G&&!G.over?'Hints work on your turn.':'Start a game first.',1);return}const c=aiChoose(V,S.level==='expert'?'expert':'hard');sel=c.id;renderHand();setStatus(`Hint: play the ${cname(c)}. Tap it to play.`,1);snd('hint')};
 $('#bSkip').onclick=()=>{if(G){G.fast=true;$('#bSkip').hidden=true;setStatus('Skipping to the end…')}};
 document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&CH.open){chOpen(false);return}
  if(e.target&&e.target.tagName==='INPUT')return;
  if($('#pass').classList.contains('on'))return;
  if(e.key==='Escape'&&$('#sayMenu').classList.contains('on')){sayMenu(false);$('#bSay').focus();return}
@@ -1572,7 +1675,7 @@ new ResizeObserver(relayout).observe(tbl);addEventListener('resize',relayout);
 if(document.fonts)document.fonts.ready.then(relayout);
 layout();
 
-window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},get V(){return V},mpStart,ON,olHostStart,olLeave,_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
+window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},get V(){return V},get DB(){return DB},rp:x=>rp(x),mpStart,ON,VCH,CH,chSend,vcJoin,vcLeave,vcMute,olHostStart,olLeave,_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
