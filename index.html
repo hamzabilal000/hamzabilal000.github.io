@@ -230,6 +230,7 @@ body.mp #mechip #meName{display:block!important;max-width:84px}
 #sayMenu button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;text-align:left;border:0;border-radius:10px;background:rgba(31,44,94,.07);color:var(--ind);padding:7px 10px;min-height:44px;font:800 15px/1.2 Mukta,system-ui,sans-serif}
 #sayMenu button:hover,#sayMenu button:focus-visible{background:var(--ind);color:var(--cream)}
 #sayMenu button .u{font-size:15px;line-height:1.9;opacity:.8}
+#sayMenu{max-height:min(66vh,520px);overflow-y:auto;overscroll-behavior:contain} #sayMenu>*{flex-shrink:0} #sayMenu .hd.sub{font-size:14px;color:var(--ind);opacity:.75;padding-top:8px} .seat .nm small.chr{display:block;font:700 10px/1.1 Mukta,system-ui,sans-serif;opacity:.8;letter-spacing:.02em}
 #sayMenu .hd{font:400 17px/1 'Yatra One',serif;color:var(--terra);padding:2px 4px 4px}
 #meBub{position:absolute;left:8px;bottom:calc(100% + 10px);z-index:29;background:var(--cream);color:var(--red);font:800 16px/1.3 Mukta,system-ui,sans-serif;padding:5px 13px 8px;border-radius:14px 14px 14px 3px;box-shadow:0 3px 12px rgba(0,0,0,.45);max-width:min(300px,80vw);opacity:0;transform:scale(.6);transform-origin:0 100%;transition:opacity .2s,transform .25s cubic-bezier(.2,1.5,.4,1);pointer-events:none}
 #meBub.on{opacity:1;transform:none}
@@ -796,11 +797,23 @@ const VP={
   last:[VC('maya4','','','Last card, everyone!')],tease:[VC('maya5','','','Hahaha!')],chant:[VC('maya6','','','Bhabhi! Bhabhi!')]}}
 };
 const ME_LINES=[VC('me0','آ لَے چُکّ ٹُھلّا!','Aa ley chokk thulla!','Here, pick up this thulla!'),VC('me1','تیری ماری ڈِگّی سالیا!','Teri mari diggi salya!','Your bad luck fell on you!'),VC('me2','او یار مُعافی دے دے پائییی!','O yar maafi de de payiii!','Oh man, forgive me, brother!'),VC('me3','تُو تے پِچھے اِی پَے گیا یار!','Tu tey pichey ee pay gaya yar!','You are always after me, man!'),VC('me4','ٹُھلّاااا!','Thullaaaaaa!','Thullaaaaaa!')];
+const CK=["ch","sh","bb","bl","pr","dn"];
+const CP={
+ ch:{name:"Chaudhry",who:"Loud village Punjabi show-off",lang:"pa",chr:1,all:[VC('ch0',"اوئے! لے پھَڑ ٹُھلّا!","Oye! Lai pharr thulla!","Hey! Catch this thulla!"),VC('ch1',"تیرا بھائی آ گیا! لے ٹُھلّا!","Tera bhai aa gaya! Lai thulla!","Your bro is here! Take a thulla!"),VC('ch2',"چُک لے، چُک لے! ساری گَڈّی تیری!","Chukk lai, chukk lai! Saari gaddi teri!","Pick it up! The whole pile is yours!"),VC('ch3',"اوئے! ایہہ کی کیتا ای؟ لَسَن!","Oye! Eh ki keeta ee? Lassan!","Hey! What have you done? Ugh!"),VC('ch4',"چل کوئی گَل نئیں، ویکھ لاں گا تینوں!","Chal koi gal nai, vekh laan ga tainu!","Fine, I will deal with you later!"),VC('ch5',"چوہدری کَدی نئیں پھَسدا!","Chaudhry kaddi nai phasda!","Chaudhry never gets stuck!"),VC('ch6',"بَس اِک پَتّا! تیار ہو جاؤ!","Bas ik patta! Tayyar ho jao!","One card left! Get ready!"),VC('ch7',"ہاہاہا! ویکھو ایہدا مُنہ!","Hahaha! Vekho ehda moonh!","Hahaha! Look at his face!"),VC('ch8',"پَتّے پھَڑنے نئیں آندے تے کھیڈدا کیوں ایں؟","Patte pharne nai aande te kheddaa kyun ain?","You can not even hold cards, why do you play?"),VC('ch9',"پابی! پابی! پابی!","Pabi! Pabi! Pabi!","Bhabhi! Bhabhi! Bhabhi!"),VC('ch10',"ساڈی نَویں پابی آ گئی، ڈھول وَجاؤ!","Saadi navi Pabi aa gayi, dhol vajao!","Our new Bhabhi is here, play the drums!"),VC('ch11',"شیر آ! اِک نَمبر شیر!","Sher aa! Ik number sher!","I am a lion! A number-one lion!")],evi:{"give": [0, 1, 2], "take": [3, 4], "safe": [5, 11], "last": [6], "tease": [7, 8], "chant": [9, 10]}},
+ sh:{name:"Shera",who:"Angry hothead",lang:"ur",chr:1,all:[VC('sh0',"یہ لے! ٹُھلّا! مُنہ پَر!","Yeh le! Thulla! Moonh par!","Take this! Thulla! Right in the face!"),VC('sh1',"اور لے! اور لے!","Aur le! Aur le!","Take more! More!"),VC('sh2',"بڑا ہوشیار بَنتا تھا نا؟","Bara hoshiyar banta tha na?","Thought you were smart, huh?"),VC('sh3',"میرا میٹر گھوم گیا ہے!","Mera meter ghoom gaya hai!","I have totally lost it!"),VC('sh4',"سیکیورٹی! سیکیورٹی! یہ کِس نے دیا؟","Security! Security! Yeh kis ne diya?","Security! Security! Who did this?"),VC('sh5',"ہونہہ! بَچ گیا، اَب دیکھنا تُم لوگ!","Hunh! Bach gaya, ab dekhna tum log!","Hmph! I am out, now watch you all!"),VC('sh6',"ایک پَتّا… کانپیں ٹانگ رہی ہیں!","Aik patta… kaanpein taang rahi hain!","One card… my legs are shaking!"),VC('sh7',"تُم سے نہ ہو پائے گا!","Tum se na ho paaye ga!","You can not do it!"),VC('sh8',"جلدی کرو یار! سو گئے ہو کیا؟","Jaldi karo yaar! So gaye ho kya?","Hurry up! Did you fall asleep?"),VC('sh9',"بھابھی! بھابھی! بھابھی!","Bhabhi! Bhabhi! Bhabhi!","Bhabhi! Bhabhi! Bhabhi!"),VC('sh10',"اَب جاؤ، سَب کے لیے چائے بَناؤ!","Ab jao, sab ke liye chai banao!","Now go make tea for everyone!"),VC('sh11',"دیکھا؟ اِسے کہتے ہیں کھیل!","Dekha? Isay kehte hain khel!","See? That is how it is played!")],evi:{"give": [0, 1, 2], "take": [3, 4], "safe": [5, 11], "last": [6], "tease": [7, 8], "chant": [9, 10]}},
+ bb:{name:"Baba Jee",who:"Wise old uncle with proverbs",lang:"pa",chr:1,all:[VC('bb0',"لے پُتر، بُزُرگاں دا تُحفہ!","Lai puttar, buzurgaan da tohfa!","Here son, a gift from your elder!"),VC('bb1',"ہولی ہولی پُتر، ہالے تے ہور آنے نیں!","Holi holi puttar, haale te hor aane nein!","Easy son, more are coming!"),VC('bb2',"مولا خوش رَکھّے! ایہہ لے ٹُھلّا!","Maula khush rakhe! Eh lai thulla!","May God keep you happy! Here is a thulla!"),VC('bb3',"اوئے کَملیا! بُزُرگاں نوں ٹُھلّا؟","Oye kamleya! Buzurgaan nu thulla?","You silly boy! A thulla to your elder?"),VC('bb4',"ہائے او رَبّا! اَجّ کَل دے بَچّے!","Haaye o Rabba! Ajj kal de bachche!","Oh God! Kids these days!"),VC('bb5',"شُکر الحمدللہ! بَچ گئے!","Shukar Alhamdulillah! Bach gaye!","Thank God! We are safe!"),VC('bb6',"اِک پَتّا رہ گیا، تَجرِبہ بول رہیا اے!","Ik patta reh gaya, tajurba bol reha ae!","One card left, that is experience talking!"),VC('bb7',"تیرے اَبّے نوں وی مَیں ای ہَرایا سی!","Tere abbe nu vi main ee haraaya si!","I beat your father too!"),VC('bb8',"بھَرَم ٹائٹ تے پَتیلا خالی!","Bharam tight te pateela khaali!","All show, empty pot!"),VC('bb9',"پابی! پابی!","Pabi! Pabi!","Bhabhi! Bhabhi!"),VC('bb10',"جا پُتر، روٹیاں پَکا!","Ja puttar, rotiyaan paka!","Go son, make the rotis!"),VC('bb11',"پُرانے چاول، پُتر! پُرانے چاول!","Puraane chawal, puttar! Puraane chawal!","Old rice, son! Experience wins!")],evi:{"give": [0, 1, 2], "take": [3, 4], "safe": [5, 11], "last": [6], "tease": [7, 8], "chant": [9, 10]}},
+ bl:{name:"Bilo",who:"TikTok vlogger joker full of memes",lang:"ur",chr:1,all:[VC('bl0',"بریکنگ نیوز! ایہنوں ٹُھلّا پے گیا!","Breaking news! Ehnu thulla pe gaya!","Breaking news! He got a thulla!"),VC('bl1',"یہ ہم ہیں، یہ ٹُھلّا ہے، اور پاوری ہو رہی ہے!","Yeh hum hain, yeh thulla hai, aur pawri ho rahi hai!","This is us, this is a thulla, and the party is on!"),VC('bl2',"آہا ٹَماٹَر! ٹُھلّا!","Aha tamatar! Thulla!","Aha, tomato! Thulla!"),VC('bl3',"نئیں! میرا دِل ٹُٹ گیا! موئے موئے!","Nai! Mera dil tutt gaya! Moye moye!","No! My heart is broken! Moye moye!"),VC('bl4',"یار ایہہ دھوکا اے! پَبلک ویکھ رہی اے!","Yaar eh dhokha ae! Public vekh rahi ae!","This is cheating! The public is watching!"),VC('bl5',"یاہو! ڈانس تو بَنتا ہے!","Yahoo! Dance to banta hai!","Woohoo! This calls for a dance!"),VC('bl6',"شششش! اِک پَتّا رہ گیا، کِسے نوں نہ دَسِّیو!","Shhh! Ik patta reh gaya, kise nu na dasseyo!","Shh! One card left, do not tell anyone!"),VC('bl7',"ایہدی شَکل ویکھو، جیویں کَریلا کھا لیا!","Ehdi shakal vekho, jiven karela kha leya!","Look at his face, like he ate bitter gourd!"),VC('bl8',"کیمرہ ایدھر کرو، ہیرو ہار رہیا اے!","Camera ehdar karo, hero haar reha ae!","Point the camera here, the hero is losing!"),VC('bl9',"بھابھی! بھابھی میری سوہنی سُہانی!","Bhabhi! Bhabhi meri sohni suhani!","Bhabhi! My lovely Bhabhi!"),VC('bl10',"بھابھی! بھابھی! بھابھی!","Bhabhi! Bhabhi! Bhabhi!","Bhabhi! Bhabhi! Bhabhi!"),VC('bl11',"لائک، شیئر، سبسکرائب! مَیں جِتّ گیا!","Like, share, subscribe! Main jitt gaya!","Like, share, subscribe! I won!")],evi:{"give": [0, 1, 2], "take": [3, 4], "safe": [5, 11], "last": [6], "tease": [7, 8], "chant": [9, 10]}},
+ pr:{name:"Professor",who:"Sarcastic posh Urdu speaker",lang:"ur",chr:1,all:[VC('pr0',"معاف کیجیے گا، آپ کا ٹُھلّا!","Maaf kijiye ga, aap ka thulla!","Excuse me, your thulla!"),VC('pr1',"حِساب بَرابَر!","Hisaab barabar!","We are even!"),VC('pr2',"اوہو! بَہُت افسوس ہوا… بِالکُل نہیں!","Oho! Bohat afsos hua… bilkul nahi!","Oh! So sorry… not at all!"),VC('pr3',"واہ! دوستی کا یہ صِلہ؟","Wah! Dosti ka yeh sila?","Wow! This is how you repay friendship?"),VC('pr4',"یاد رَکھوں گا! سَب یاد رَکھوں گا!","Yaad rakhoon ga! Sab yaad rakhoon ga!","I will remember this! All of it!"),VC('pr5',"آرام سے، پَتلی گَلی سے نِکل گئے!","Aaraam se, patli gali se nikal gaye!","Slipped out quietly through the back lane!"),VC('pr6',"ایک پَتّا… اور کہانی خَتم!","Aik patta… aur kahani khatam!","One card… and the story is over!"),VC('pr7',"ماشاءاللہ! آپ تو پروفیشنل لَگتے ہیں!","MashaAllah! Aap to professional lagte hain!","Wow! You look like a real pro!"),VC('pr8',"بات کَروڑوں کی، دُکان پَکوڑوں کی!","Baat croron ki, dukaan pakoron ki!","Talks of millions, sells pakoras!"),VC('pr9',"بھابھی! بھابھی!","Bhabhi! Bhabhi!","Bhabhi! Bhabhi!"),VC('pr10',"خوش آمدید، بھابھی صاحبہ!","Khush aamdeed, Bhabhi sahiba!","Welcome, dear Bhabhi!"),VC('pr11',"ذَہانَت کَبھی نہیں ہارتی!","Zahanat kabhi nahi haarti!","Brains never lose!")],evi:{"give": [0, 1, 2], "take": [3, 4], "safe": [5, 11], "last": [6], "tease": [7, 8], "chant": [9, 10]}},
+ dn:{name:"Danny",who:"Burger bhai, English-speaking rich kid",lang:"en",chr:1,all:[VC('dn0',"برو، اسپیشل ڈیلیوری! تمہارا ٹھلا!","Bro, special delivery! Thulla for you!","Bro, special delivery! Thulla for you!"),VC('dn1',"اوپس! میری غلطی… بالکل نہیں!","Oops! My bad… not really!","Oops! My bad… not really!"),VC('dn2',"ٹھلا! رونا مت، برو!","Thulla! Don't cry, bro!","Thulla! Don't cry, bro!"),VC('dn3',"برو، کیا؟! یہ تو غیر قانونی ہے!","Bro, what?! That's literally illegal!","Bro, what?! That's literally illegal!"),VC('dn4',"نہیں نہیں! کس نے کیا؟ اچھا نہیں کیا یار!","No no no! Who did that? Not cool, yaar!","No no no! Who did that? Not cool, yaar!"),VC('dn5',"میں نکل گیا! خدا حافظ دوستو!","I'm out! Peace, guys!","I'm out! Peace, guys!"),VC('dn6',"آخری پتا! چلو!","Last card, baby! Let's go!","Last card, baby! Let's go!"),VC('dn7',"مہارت کی کمی ہے یار!","Skill issue, yaar! Skill issue!","Skill issue, yaar! Skill issue!"),VC('dn8',"برو، کوشش بھی کر رہے ہو؟","Bro, are you even trying?","Bro, are you even trying?"),VC('dn9',"بھابھی! بھابھی! بھابھی!","Bhabhi! Bhabhi! Bhabhi!","Bhabhi! Bhabhi! Bhabhi!"),VC('dn10',"بھابھی، دو چائے پلیز! چینی زیادہ!","Bhabhi, two chais please! Extra sugar!","Bhabhi, two chais please! Extra sugar!"),VC('dn11',"بہت آسان! اچھا کھیلا سب نے!","Too easy! GG, everyone!","Too easy! GG, everyone!")],evi:{"give": [0, 1, 2], "take": [3, 4], "safe": [5, 11], "last": [6], "tease": [7, 8], "chant": [9, 10]}},
+};
+Object.values(CP).forEach(p=>{p.ev={};for(const [e,ix] of Object.entries(p.evi))p.ev[e]=ix.map(i=>p.all[i])});
+const canTalk=p=>!!p&&(!p.human||!!(G&&G.chars));
+const pkOf=p=>G&&G.chars&&G.chars[p.i]?CP[G.chars[p.i]]:VP[p.ani];
 const LEV=new Map();
-function preloadVoices(){if(!AC||!G)return;G.players.forEach(p=>{const pk=VP[p.ani];if(pk)Object.values(pk.ev).flat().forEach(c=>loadBuf('v_'+c.f))});ME_LINES.forEach(c=>loadBuf('v_'+c.f))}
+function preloadVoices(){if(!AC||!G)return;G.players.forEach(p=>{const pk=pkOf(p);if(pk)Object.values(pk.ev).flat().forEach(c=>loadBuf('v_'+c.f))});ME_LINES.forEach(c=>loadBuf('v_'+c.f))}
 let VBUSY=0;
-function voiceOK(pk){if(S.voice!=='real'||!pk)return false;return pk.lang==='en'?S.lang!=='ur'&&S.lang!=='roman':S.lang!=='en'}
-function clipText(c,pk,p){if(pk.lang==='en')return {k:'e',t:c.e};const k=S.lang==='ur'?'u':S.lang==='roman'?'r':(p&&p.lng==='r'?'r':'u');return {k,t:k==='u'?c.u:c.r}}
+function voiceOK(pk){if(S.voice!=='real'||!pk)return false;if(pk.chr)return true;return pk.lang==='en'?S.lang!=='ur'&&S.lang!=='roman':S.lang!=='en'}
+function clipText(c,pk,p){if(pk.chr){const k=S.lang==='ur'?'u':S.lang==='roman'?'r':S.lang==='en'?'e':pk.lang==='en'?'e':(p&&p.lng==='u'?'u':'r');return {k,t:c[k]}}if(pk.lang==='en')return {k:'e',t:c.e};const k=S.lang==='ur'?'u':S.lang==='roman'?'r':(p&&p.lng==='r'?'r':'u');return {k,t:k==='u'?c.u:c.r}}
 /* voices */
 let VOICES=[];const loadV=()=>{try{VOICES=speechSynthesis.getVoices()||[]}catch(e){}};try{loadV();speechSynthesis.onvoiceschanged=loadV}catch(e){}
 const vFind=(...pre)=>{for(const p of pre){const v=VOICES.find(x=>x.lang&&x.lang.replace('_','-').toLowerCase().startsWith(p));if(v)return v}return null};
@@ -878,7 +891,7 @@ function trickPos(pi,id){
 
 /* ---------- rendering ---------- */
 function renderSeats(){
- seatsEl.innerHTML=others().map(p=>`<div class="seat${p.human?' hum':''}" id="st${p.i}"><div class="ava"><div class="fan"></div><svg viewBox="0 0 100 100" role="img" aria-label="${esc(p.name)}"${hueSt(p)}>${avaUse(p)}</svg><b class="cnt">0</b><b class="dlr" title="Dealer">D</b></div><div class="nm">${esc(p.name)}</div><div class="dots"><i></i><i></i><i></i></div><div class="vd"></div><div class="tg"></div><div class="bub"></div></div>`).join('');
+ seatsEl.innerHTML=others().map(p=>`<div class="seat${p.human?' hum':''}" id="st${p.i}"><div class="ava"><div class="fan"></div><svg viewBox="0 0 100 100" role="img" aria-label="${esc(p.name)}"${hueSt(p)}>${avaUse(p)}</svg><b class="cnt">0</b><b class="dlr" title="Dealer">D</b></div><div class="nm">${esc(p.name)}${G&&G.chars?`<small class="chr">${CP[G.chars[p.i]].name}</small>`:''}</div><div class="dots"><i></i><i></i><i></i></div><div class="vd"></div><div class="tg"></div><div class="bub"></div></div>`).join('');
  placeSeats();updSeats();
 }
 function updSeats(){
@@ -943,8 +956,8 @@ let toastT;function toast(h,ms=1800){const e=$('#toast');e.innerHTML=h;e.classLi
 const toastL=(l,extra='',ms=2200)=>{const k=pickLang(null);toast((k==='u'?`<span class="u" lang="ur">${l.u}</span>`:k==='r'?l.r:l.e)+(extra?' '+extra:''),ms)};
 const ovl=(a,b)=>!(a.right<b.left-4||a.left>b.right+4||a.bottom<b.top-4||a.top>b.bottom+4);
 function say(pi,l0,tries=0){let l=l0;
- if(!G||G.players[pi].human||G.fast)return;const e=document.querySelector('#st'+pi+' .bub');if(!e)return;
- let k=pickLang(G.players[pi]);const run=RUN,P_=G.players[pi],pk=VP[P_.ani],ev=LEV.get(l);let clip=null;
+ if(!G||G.fast||!canTalk(G.players[pi]))return;if(G.players[pi].human&&pi===V){meAuto(l0);return}const e=document.querySelector('#st'+pi+' .bub');if(!e)return;
+ let k=pickLang(G.players[pi]);const run=RUN,P_=G.players[pi],pk=pkOf(P_),ev=LEV.get(l);let clip=null;
  if(voiceOK(pk)&&ev&&pk.ev[ev]&&S.vol!=='off'){clip=pickOne(pk.ev[ev]);if(!SB['v_'+clip.f]){loadBuf('v_'+clip.f);clip=null}}
  if(clip){const ct=clipText(clip,pk,P_);k=ct.k;l={u:ct.t,r:ct.t,e:ct.t}}
  const others=[...document.querySelectorAll('.bub.on')].filter(b=>b!==e).map(b=>b.getBoundingClientRect()),tr=tbl.getBoundingClientRect(),avs=[...document.querySelectorAll('.seat')].filter(x=>x!==e.closest('.seat')).map(x=>x.querySelector('.ava').getBoundingClientRect());
@@ -962,13 +975,17 @@ function playVoice(c,p){if(!AC)return 0;const now=AC.currentTime;if(VBUSY-now>1.
 [['give','give'],['take','take'],['tease','tease'],['big','tease'],['last','last'],['safe','safe'],['bh','take'],['bhT','chant'],['bhMe','chant']].forEach(([lk,ev])=>LINES[lk].forEach(x=>LEV.set(x,ev)));
 /* your own lines */
 let meBubT=0,meBusy=0;
-function buildSay(){$('#sayMenu').innerHTML='<div class="hd">Say it out loud</div>'+ME_LINES.map((c,i)=>`<button role="menuitem" data-i="${i}"><span>${esc(c.r)}</span><span class="u" lang="ur">${c.u}</span></button>`).join('')}
-function sayMenu(on){const m=$('#sayMenu'),b=$('#bSay');on=on??!m.classList.contains('on');m.classList.toggle('on',on);b.setAttribute('aria-expanded',String(on));if(on){actx();preloadVoices();ME_LINES.forEach(c=>loadBuf('v_'+c.f));const f=m.querySelector('button');f&&f.focus({preventScroll:true})}}
-function meSay(i){const c=ME_LINES[i];if(!c)return;sayMenu(false);const e=$('#meBub');e.innerHTML=`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
+function myChar(){return G&&G.chars&&G.chars[V]?CP[G.chars[V]]:null}
+function sayRow(c,id,pk){const en=pk&&pk.lang==='en';return `<button role="menuitem" data-i="${id}"><span>${esc(en?c.e:c.r)}</span><span class="u" lang="ur">${en?'':c.u}</span></button>`}
+function buildSay(){const ch=myChar();$('#sayMenu').innerHTML=(ch?`<div class="hd">You are ${esc(ch.name)}</div>`+ch.all.map((c,i)=>sayRow(c,'c'+i,ch)).join('')+'<div class="hd sub">Your own voice</div>':'<div class="hd">Say it out loud</div>')+ME_LINES.map((c,i)=>sayRow(c,i)).join('')}
+function sayMenu(on){const m=$('#sayMenu'),b=$('#bSay');on=on??!m.classList.contains('on');m.classList.toggle('on',on);b.setAttribute('aria-expanded',String(on));if(on){actx();preloadVoices();ME_LINES.forEach(c=>loadBuf('v_'+c.f));const ch=myChar();if(ch)ch.all.forEach(c=>loadBuf('v_'+c.f));const f=m.querySelector('button');f&&f.focus({preventScroll:true})}}
+function meAuto(l){const ch=myChar(),ev=LEV.get(l);if(!ch||!ev||!ch.ev[ev]||S.vol==='off'||S.voice!=='real')return;const c=pickOne(ch.ev[ev]);if(!SB['v_'+c.f]){loadBuf('v_'+c.f);return}
+ const e=$('#meBub'),ct=clipText(c,ch,G.players[V]);e.innerHTML=ct.k==='u'?`<span class="u" lang="ur">${ct.t}</span>`:esc(ct.t);e.classList.remove('on');void e.offsetWidth;e.classList.add('on');const d=playVoice(c,null);clearTimeout(meBubT);meBubT=setTimeout(()=>e.classList.remove('on'),Math.max(1800,(d||1.4)*1000+500))}
+function meSay(i){const ch=myChar(),isC=typeof i==='string'&&i[0]==='c',c=isC?(ch&&ch.all[+i.slice(1)]):ME_LINES[i];if(!c)return;sayMenu(false);const e=$('#meBub');e.innerHTML=isC&&ch.lang==='en'?esc(c.e):`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
  let d=0;if(S.vol!=='off'){actx();const go=()=>{if(SB['v_'+c.f]){d=playBuf('v_'+c.f,{g:1.2,dry:true});if(AC)VBUSY=Math.max(VBUSY,AC.currentTime+d)}};go();if(!d&&SBL['v_'+c.f])SBL['v_'+c.f].then(go)}
- if(G&&G.online&&G.online.mySeat>=0&&DB&&ON.code)DB.set(rp('ch/'+Date.now()+'_'+G.online.mySeat),{s:G.online.mySeat,i,g:G.online.gid,t:Date.now()}).catch(()=>{});
+ if(G&&G.online&&G.online.mySeat>=0&&DB&&ON.code)DB.set(rp('ch/'+Date.now()+'_'+G.online.mySeat),isC?{s:G.online.mySeat,i:+i.slice(1),k:'c',g:G.online.gid,t:Date.now()}:{s:G.online.mySeat,i,g:G.online.gid,t:Date.now()}).catch(()=>{});
  buzz(15);clearTimeout(meBubT);meBubT=setTimeout(()=>e.classList.remove('on'),Math.max(2000,(d||1.6)*1000+600));
- if(G&&!G.online&&!G.over&&Math.random()<.55&&(i===0||i===1||i===4)){const opp=active().filter(q=>!q.human);if(opp.length){const q=pickOne(opp);setTimeout(()=>{if(G&&!G.fast)say(q.i,pickOne(LINES.take))},Math.max(1300,(d||1.4)*1000+250))}}}
+ if(!isC&&G&&!G.online&&!G.over&&Math.random()<.55&&(i===0||i===1||i===4)){const opp=active().filter(q=>!q.human);if(opp.length){const q=pickOne(opp);setTimeout(()=>{if(G&&!G.fast)say(q.i,pickOne(LINES.take))},Math.max(1300,(d||1.4)*1000+250))}}}
 function setMe(){const p=G.players[V];document.body.classList.toggle('mp',!!G.multi);$('#meName').textContent=G.multi||G.online?p.name:myName();const a=$('#meAva');if(a)a.style.filter=G.multi||G.online?`hue-rotate(${HUES[p.hue||0]}deg)`:''}
 function handoff(pi){return new Promise((res,rej)=>{const run=RUN,p=G.players[pi],o=$('#pass');sel=null;G.hide=true;renderHand();
  $('#passAva').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"${hueSt(p)}>${avaUse(p)}</svg>`;$('#passName').textContent=p.name;$('#passBtn').textContent=`I'm ${p.name} — show my cards`;
@@ -1087,8 +1104,8 @@ async function onlineMove(pi,p,legal){
  for(;;){const m=await mvWait(i);chk(run);const c=find(m);if(c){done=true;clearInterval(tm);return c}
    delete ON.moves[G.online.gid][i];}
 }
-function olChat(m){if(!G||!G.online||!m||m.g!==G.online.gid||m.s===G.online.mySeat||(m.t||0)<ON.chatT-5000)return;const c=ME_LINES[m.i],e=document.querySelector('#st'+m.s+' .bub');if(!c||!e)return;
- clearTimeout(e._t);e.classList.remove('on','pl','pb');e.innerHTML=`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;{const st=$('#st'+m.s),r=st.getBoundingClientRect(),tr=tbl.getBoundingClientRect();if(r.top<tr.top+tr.height*.25)e.classList.add('pb');else if(r.left+r.width/2>tr.left+tr.width/2)e.classList.add('pl')}void e.offsetWidth;e.classList.add('on');
+function olChat(m){if(!G||!G.online||!m||m.g!==G.online.gid||m.s===G.online.mySeat||(m.t||0)<ON.chatT-5000)return;const cpk=m.k==='c'&&G.chars?CP[G.chars[m.s]]:null,c=m.k==='c'?(cpk&&cpk.all[m.i]):ME_LINES[m.i],e=document.querySelector('#st'+m.s+' .bub');if(!c||!e)return;
+ clearTimeout(e._t);e.classList.remove('on','pl','pb');e.innerHTML=cpk&&cpk.lang==='en'?esc(c.e):`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;{const st=$('#st'+m.s),r=st.getBoundingClientRect(),tr=tbl.getBoundingClientRect();if(r.top<tr.top+tr.height*.25)e.classList.add('pb');else if(r.left+r.width/2>tr.left+tr.width/2)e.classList.add('pl')}void e.offsetWidth;e.classList.add('on');
  let d=0;if(S.vol!=='off'){actx();loadBuf('v_'+c.f);const go=()=>{d=playVoice(c,G.players[m.s])};if(SB['v_'+c.f])go();else if(SBL['v_'+c.f])SBL['v_'+c.f].then(go)}
  e._t=setTimeout(()=>e.classList.remove('on'),Math.max(2200,(d||1.6)*1000+600))}
 function onlineResult(){if(!G||!G.online)return;const h=G.online.host;$('#bAgain').disabled=!h;$('#bAgain').textContent=h?'Play again (everyone)':'Waiting for the host to start again…';$('#bReplay').style.display='none';$('#bSet').textContent='Leave room'}
@@ -1206,7 +1223,7 @@ async function dealAnim(dealer){
  const run=RUN,N=G.N,D=G.players[dealer];
  G.dealt=G.players.map(()=>0);G.dealer=dealer;updSeats();
  setStatus(`${isMe(D)?'You are':esc(D.name)+' is'} the dealer. Shuffling…`);
- if(!D.human)say(dealer,pickOne(LINES.deal));
+ if(canTalk(D))say(dealer,pickOne(LINES.deal));
  const dp=toPage(deckPos(dealer)),w=CW*.6;
  if(S.deal==='quick'){
   snd('riffle');const ps=[];
@@ -1266,6 +1283,7 @@ function newGame(opt={}){
  G.grng=mkRng((sd[0]^0x5bd1e995)>>>0,(sd[1]+0x9e3779b9)>>>0);
  if(OL){const R=OL.g.rules||{};G.online={gid:OL.g.id,mySeat:OL.mySeat,host:OL.host,level:R.level||'hard'};G.mi=0;G.rules={last:R.last||'away',free:!!R.free};G.first=!!R.free;
   G.players=OL.g.seats.map((x,k)=>x.u?{i:k,name:x.n,human:true,remote:k!==OL.mySeat,uid:x.u,hue:k,hand:[],out:false,place:0}:{i:k,name:x.n,ani:x.a,human:false,hand:[],out:false,place:0,lng:VP[x.a]&&VP[x.a].lang==='en'?'e':'u'});G.ani=[];preloadVoices()}
+ G.chars=(OL||MU)?G.players.map((p,k)=>CK[(k+((sd[0]>>>0)%6))%6]):null;if(G.chars)preloadVoices();buildSay();
  for(let i=0;i<N;i++){G.voids.push(new Set());G.known.push(new Set())}
  handEls.forEach(e=>e.remove());handEls.clear();$('#petals').innerHTML='';
  closeAll();$('#start').classList.remove('on');$('#pass').classList.remove('on');
@@ -1282,7 +1300,7 @@ async function runGame(run){
  const lead=G.players.findIndex(p=>p.hand.some(c=>c.id==='S14')),L=G.players[lead];
  snd('start');
  setStatus(isMe(L)?`You have the Ace of Hukam ${si('S')} — you start!`:`${L.name} has the Ace of Hukam ${si('S')} and starts.`);
- if(!L.human)say(lead,LINES.start[0]);
+ if(canTalk(L))say(lead,LINES.start[0]);
  await wait(1300);
  let next=await playTrick(lead);
  while(next>=0)next=await playTrick(next);
@@ -1352,18 +1370,18 @@ async function doPlay(pi,c){
  updSeats();
  if(!p.human)setStatus(`${p.name} ${k?'plays':'leads'} ${cl(c)}`);
  else if(!k)setStatus(`You lead ${cl(c)}`);
- if(!G.first&&!k&&c.r===14&&!p.human&&Math.random()<.6){say(pi,pickOne(LINES.ikka));snd('ikka')}
+ if(!G.first&&!k&&c.r===14&&canTalk(p)&&Math.random()<.6){say(pi,pickOne(LINES.ikka));snd('ikka')}
  const tp=trickPos(pi,c.id),tr=tbl.getBoundingClientRect();
  const style=isTh?'slap':p.human?(Math.random()<.5?'place':'slide'):(Math.random()<.22?pickOne(STY):STYLE[p.ani]);
  snd(style,{d:DUR[style]*SPD()/1000,pan:panOf(pi)});
  const el=await throwCard(c,from,{x:tr.left+tp.x+TW/2,y:tr.top+tp.y+TW*.7},{style,flip:!(p.human&&pi===V),w0,w1:TW,r0:p.human&&pi===V?0:(hash(c.id)%40)-20,r1:tp.rot});
  if(style==='slap'&&!G.fast){tbl.classList.remove('bump');void tbl.offsetWidth;tbl.classList.add('bump')}
  renderTrick();el.remove();chk(run);
- if(p.hand.length===1&&!G.first&&!G.firstLead){if(p.human){if(G.multi||(G.online&&pi!==V))toast(`${esc(p.name)}: last card!`,1700);else toastL(LINES.meLast[0],'',1700)}else say(pi,pickOne(LINES.last));snd('last')}
+ if(p.hand.length===1&&!G.first&&!G.firstLead){if(p.human){if(G.multi||(G.online&&pi!==V))toast(`${esc(p.name)}: last card!`,1700);else toastL(LINES.meLast[0],'',1700);if(G.chars)say(pi,pickOne(LINES.last))}else say(pi,pickOne(LINES.last));snd('last')}
 }
 function tease(w,th,n){
  if(G.fast)return;snd('tease');if(n>=6)setTimeout(()=>snd('gasp'),150);buzz([20,60,20]);mood(w,'sad',1500);
- const r0=RUN,by=shuffle(G.players.filter(q=>!q.human&&q.i!==w&&!q.out&&(q.hand.length||q.i===th))).slice(0,2);
+ const r0=RUN,by=shuffle(G.players.filter(q=>canTalk(q)&&q.i!==w&&!q.out&&(q.hand.length||q.i===th))).slice(0,2);
  by.forEach((q,j)=>setTimeout(()=>{if(r0!==RUN||G.fast)return;say(q.i,pickOne(n>=6&&!j?LINES.big:LINES.tease));mood(q.i,'laugh',1100);snd('laugh',{p:PITCH[q.ani]?Math.min(1.35,Math.max(.75,PITCH[q.ani])):1,n:5,pan:panOf(q.i)})},(1300+j*450)*SPD()));
 }
 async function finishTrick(th){
@@ -1386,7 +1404,7 @@ async function finishTrick(th){
   snd('pick');await sweep(seatPage(w),w===0?CW:AV*.5,w!==0);
   W.hand.push(...cs);cs.forEach(c=>{G.known[w].add(c.id);G.voids[w].delete(c.s)});
   G.trick=[];G.lead=null;G.winId=null;
-  if(W.human){if(W.i===V){G.newIds=new Set(cs.map(c=>c.id));setTimeout(()=>{if(G)G.newIds=null},1900)}if(G.multi||(G.online&&W.i!==V))toast(`${esc(W.name)} picks up ${cs.length} cards!`,2400);else toastL(pickOne(LINES.meTease),`(+${cs.length} cards)`,2400)}else say(w,pickOne(LINES.take));
+  if(W.human){if(W.i===V){G.newIds=new Set(cs.map(c=>c.id));setTimeout(()=>{if(G)G.newIds=null},1900)}if(G.multi||(G.online&&W.i!==V))toast(`${esc(W.name)} picks up ${cs.length} cards!`,2400);else toastL(pickOne(LINES.meTease),`(+${cs.length} cards)`,2400);if(G.chars)setTimeout(()=>say(w,pickOne(LINES.take)),900)}else say(w,pickOne(LINES.take));
   renderHand();updSeats();
   outs(w);
   if(!active().some(q=>q.i!==w))return lose(w);
@@ -1420,14 +1438,14 @@ function nextActive(w){for(let k=1;k<=G.N;k++){const i=(w+k)%G.N,q=G.players[i];
 function lose(w){G.bhabhi=w;G.over=true;updSeats();return -1}
 function markOut(q){
  q.out=true;G.places.push(q.i);q.place=G.places.length;updSeats();snd('safe');setTimeout(()=>snd('clap'),250);
- if(q.human){if(G.multi||(G.online&&q.i!==V))toast(`${esc(q.name)} is safe! (${ord(q.place)})`,2600);else toastL(LINES.meSafe[0],`(${ord(q.place)})`,2600);buzz([20,40,20]);if(active().length>1&&!active().some(x=>x.human)){$('#bSkip').hidden=false;$('#bHint').hidden=true}}
+ if(q.human){if(G.multi||(G.online&&q.i!==V))toast(`${esc(q.name)} is safe! (${ord(q.place)})`,2600);else toastL(LINES.meSafe[0],`(${ord(q.place)})`,2600);if(G.chars)say(q.i,pickOne(LINES.safe));buzz([20,40,20]);if(active().length>1&&!active().some(x=>x.human)){$('#bSkip').hidden=false;$('#bHint').hidden=true}}
  else say(q.i,pickOne(LINES.safe));
 }
 async function endGame(){
  G.fast=false;$('#bSkip').hidden=true;
  const b=G.players[G.bhabhi];setTurn(-1);updSeats();
- if(!b.human){say(b.i,pickOne(LINES.bh));mood(b.i,'sad',2400)}else mood(b.i,'sad',2400);
- const r0=RUN;G.players.forEach((q,j)=>{if(!q.human&&q.i!==b.i)setTimeout(()=>{if(r0!==RUN)return;say(q.i,pickOne(b.human?LINES.bhMe:LINES.bhT));mood(q.i,'laugh',1400)},700+j*380)});
+ if(canTalk(b)){say(b.i,pickOne(LINES.bh));mood(b.i,'sad',2400)}else mood(b.i,'sad',2400);
+ const r0=RUN;G.players.forEach((q,j)=>{if(canTalk(q)&&q.i!==b.i)setTimeout(()=>{if(r0!==RUN)return;say(q.i,pickOne(b.human?LINES.bhMe:LINES.bhT));mood(q.i,'laugh',1400)},700+j*380)});
  setStatus(`${isMe(b)?'You are':esc(b.name)+' is'} the <b>Bhabhi</b>!`);
  snd(b.human?'lose':'win');
  if(G.multi){G.hide=false;renderHand()}else if(G.online){}else{ST.played++;if(b.human)ST.bhabhi++;if(G.places[0]===0)ST.first++;save('bt-stats',ST)}
@@ -1655,7 +1673,7 @@ $('#bSnd').onclick=()=>{if(S.vol==='off')S.vol=lastVol;else{lastVol=S.vol;S.vol=
 let newArm=0;$('#bNew').onclick=e=>{if(G&&!G.over&&Date.now()-newArm>2500){newArm=Date.now();e.currentTarget.textContent='Tap again to restart';setTimeout(()=>$('#bNew').textContent='New game',2500);return}$('#bNew').textContent='New game';again()};
 $('#bQuit').onclick=()=>{if(ON.code){olLeave();return}RUN++;if(pick){pick.rej(ABORT);pick=null}closeAll();$('#start').classList.add('on')};
 let resetArm=0;$('#bReset').onclick=e=>{if(Date.now()-resetArm>2500){resetArm=Date.now();e.currentTarget.textContent='Tap again to reset';setTimeout(()=>$('#bReset').textContent='Reset my stats',2500);return}ST.played=ST.bhabhi=ST.first=0;save('bt-stats',ST);$('#bReset').textContent='Stats reset';$('#stats1').textContent=statsLine()};
-buildSay();$('#bSay').onclick=e=>{e.stopPropagation();sayMenu()};$('#sayMenu').onclick=e=>{const b=e.target.closest('button');if(b)meSay(+b.dataset.i)};document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sayMenu,#bSay'))sayMenu(false)});
+buildSay();$('#bSay').onclick=e=>{e.stopPropagation();sayMenu()};$('#sayMenu').onclick=e=>{const b=e.target.closest('button');if(b)meSay(b.dataset.i[0]==='c'?b.dataset.i:+b.dataset.i)};document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sayMenu,#bSay'))sayMenu(false)});
 $('#bHint').onclick=()=>{if(!pick){setStatus(G&&!G.over?'Hints work on your turn.':'Start a game first.',1);return}const c=aiChoose(V,S.level==='expert'?'expert':'hard');sel=c.id;renderHand();setStatus(`Hint: play the ${cname(c)}. Tap it to play.`,1);snd('hint')};
 $('#bSkip').onclick=()=>{if(G){G.fast=true;$('#bSkip').hidden=true;setStatus('Skipping to the end…')}};
 document.addEventListener('keydown',e=>{
