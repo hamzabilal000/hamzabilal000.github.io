@@ -160,7 +160,7 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
 .t3{transform-style:preserve-3d}
 .t3>div{position:absolute;inset:0;border-radius:8%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:-2px 4px 12px rgba(0,0,0,.45)}
 .t3>.b{transform:rotateY(180deg)}
-#srow{position:relative}
+#srow{position:relative}#vcPrompt{position:fixed;left:50%;top:56px;z-index:65;transform:translate(-50%,-160%);transition:transform .3s cubic-bezier(.2,.9,.3,1);display:flex;align-items:center;gap:8px;background:var(--cream);color:var(--ind);font:800 14px Mukta,sans-serif;padding:6px 6px 6px 12px;border-radius:14px;box-shadow:0 0 0 2px var(--leaf),0 8px 24px rgba(0,0,0,.5);width:max-content;max-width:calc(100vw - 16px)}#vcPrompt:not(.on){visibility:hidden;pointer-events:none}#vcPrompt.on{transform:translate(-50%,0)}#vcPrompt .btn{background:var(--leaf)!important;white-space:nowrap}.vcpX{border:0;background:none;font-size:22px;color:var(--ind);width:34px;height:34px}
 .olOnly{display:none!important}body.ol .olOnly{display:grid!important}
 body.ol .ttl small{display:none}@media (max-width:420px){body.ol .ttl{font-size:18px}}
 .ib{position:relative}.badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:800 11px/18px Mukta,sans-serif;padding:0 4px;box-shadow:0 0 0 2px var(--ind)}.badge[hidden]{display:none}
@@ -360,6 +360,7 @@ body.mp #mechip #meName{display:block!important;max-width:84px}
   <div class="chQuick" id="chQuick"></div>
   <form class="chForm" id="chForm" autocomplete="off"><input class="inp" id="chIn" maxlength="200" placeholder="Type a message…" aria-label="Message" enterkeyhint="send"><button class="btn sm" id="chSend" type="submit">Send</button></form>
 </div>
+<div id="vcPrompt" role="region" aria-label="Voice chat"><span>🎤 Talk with everyone in the room?</span><button class="btn sm" id="vcpGo">Turn on voice</button><button class="vcpX" id="vcpX" aria-label="Not now">×</button></div>
 <div id="olHostOff" hidden>The host's internet dropped — waiting for them to come back…</div>
 <div class="ov" id="multi" role="dialog" aria-label="Play with friends">
   <div class="panel">
@@ -1119,23 +1120,30 @@ async function chSend(x){x=String(x||'').trim().slice(0,200);if(!x||!ON.code||!D
 /* voice: each phone connects straight to each other phone; Firebase only passes the connection setup */
 const VCH={on:false,muted:false,stream:null,pcs:{},auds:{},q:{},an:{},raf:0,members:{}};
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
+/* relay server (Cloudflare TURN) for networks where phones can't connect directly */
+const TURN_URL=null;let ICEC=null;
+async function vcIce(){if(ICEC&&Date.now()-ICEC.t<6*3600e3)return ICEC.v;if(!TURN_URL)return ICE;
+ try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),4000);const r=await fetch(TURN_URL,{signal:ctl.signal,cache:'no-store'});clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json();
+  const sv=(j.iceServers||[]).map(x=>({...x,urls:[].concat(x.urls).filter(u=>!/:53(\?|$)/.test(u))})).filter(x=>x.urls.length);if(!sv.length)throw 0;
+  ICEC={t:Date.now(),v:{iceServers:[...ICE.iceServers,...sv]}};return ICEC.v}catch(e){return ICE}}
 function vcSig(to,t,d){return DB.set(rp(`rtc/${to}/${Date.now()}_${Math.random().toString(36).slice(2,7)}`),{f:ON.uid,t,d:JSON.stringify(d)}).catch(()=>{})}
 async function vcJoin(){if(VCH.on||!ON.code)return;actx();
  try{VCH.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){VCH.stream=null;toast('No microphone access — you can still listen.',2600)}
- VCH.on=true;VCH.muted=!VCH.stream;try{await DB.set(rp('rtc/'+ON.uid),null)}catch(e){}
+ VCH.ice=await vcIce();VCH.on=true;VCH.muted=!VCH.stream;$('#vcPrompt').classList.remove('on');try{await DB.set(rp('rtc/'+ON.uid),null)}catch(e){}
  await DB.presence(rp('vc/'+ON.uid),{n:S.name||myName(),m:VCH.muted},null);
  ON.unsub.push(DB.onAdd(rp('rtc/'+ON.uid),(k,m)=>vcOnSig(m)));
  if(VCH.stream)vcMeter('me',VCH.stream);vcUI();snd('ui');if(!VCH.raf)vcLoop()}
 function vcLeave(){if(!VCH.on)return;VCH.on=false;Object.keys(VCH.pcs).forEach(vcDrop);if(VCH.stream)VCH.stream.getTracks().forEach(t=>t.stop());VCH.stream=null;delete VCH.an.me;
  if(DB&&ON.code)DB.set(rp('vc/'+ON.uid),null).catch(()=>{});vcUI()}
 function vcMute(){if(!VCH.on)return;if(!VCH.stream){toast('Your microphone is not allowed. Check your browser settings.',2400);return}VCH.muted=!VCH.muted;VCH.stream.getAudioTracks().forEach(t=>t.enabled=!VCH.muted);DB.update(rp('vc/'+ON.uid),{m:VCH.muted}).catch(()=>{});vcUI()}
-function vcMembers(v){VCH.members=v||{};if(VCH.on){for(const u of Object.keys(VCH.members))if(u!==ON.uid&&!VCH.pcs[u]&&ON.uid<u)vcPeer(u,true);for(const u of Object.keys(VCH.pcs))if(!VCH.members[u])vcDrop(u)}vcUI()}
-function vcPeer(u,init){const pc=new RTCPeerConnection(ICE);VCH.pcs[u]=pc;VCH.q[u]=[];
+function vcMembers(v){VCH.members=v||{};if(!VCH.on&&Object.keys(VCH.members).some(u=>u!==ON.uid))vcAsk();if(VCH.on){for(const u of Object.keys(VCH.members))if(u!==ON.uid&&!VCH.pcs[u]&&ON.uid<u)vcPeer(u,true);for(const u of Object.keys(VCH.pcs))if(!VCH.members[u])vcDrop(u)}vcUI()}
+function vcPeer(u,init){const pc=new RTCPeerConnection(VCH.ice||ICE);VCH.pcs[u]=pc;VCH.q[u]=[];
  const tr=pc.addTransceiver('audio',{direction:'sendrecv'});if(VCH.stream)tr.sender.replaceTrack(VCH.stream.getAudioTracks()[0]);
  pc.onicecandidate=e=>{if(e.candidate)vcSig(u,'ice',e.candidate)};
  pc.ontrack=e=>{let a=VCH.auds[u];if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;document.body.appendChild(a);VCH.auds[u]=a}const st=e.streams[0]||new MediaStream([e.track]);a.srcObject=st;a.play().catch(()=>{});vcMeter(u,st)};
  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='failed'&&VCH.pcs[u]===pc){vcDrop(u);if(ON.uid<u&&VCH.on&&VCH.members[u])setTimeout(()=>{if(VCH.on&&!VCH.pcs[u]&&VCH.members[u])vcPeer(u,true)},2500)}vcUI()};
  if(init)(async()=>{const o=await pc.createOffer();await pc.setLocalDescription(o);vcSig(u,'offer',pc.localDescription)})().catch(()=>{});
+ if(init)setTimeout(()=>{if(VCH.pcs[u]===pc&&pc.connectionState!=='connected'&&VCH.on&&VCH.members[u]){vcDrop(u);vcPeer(u,true)}},9000);
  return pc}
 async function vcOnSig(m){if(!VCH.on||!m||!m.f)return;const u=m.f;let d;try{d=JSON.parse(m.d)}catch(e){return}
  try{if(m.t==='offer'){let pc=VCH.pcs[u];if(pc){vcDrop(u)}pc=vcPeer(u,false);await pc.setRemoteDescription(d);for(const c of VCH.q[u].splice(0))await pc.addIceCandidate(c).catch(()=>{});const a=await pc.createAnswer();await pc.setLocalDescription(a);vcSig(u,'answer',pc.localDescription)}
@@ -1154,8 +1162,9 @@ function vcUI(){const b=$('#bMic');b.dataset.st=!VCH.on?'off':VCH.muted?'muted':
  const conn=Object.values(VCH.pcs).filter(pc=>pc.connectionState==='connected').length,want=mem.filter(([u])=>u!==ON.uid).length;
  $('#vcNote').textContent=!VCH.on?(mem.length?`${mem.length} in voice. Tap Join voice to talk with them.`:'Talk to everyone in the room. Your phone will ask to use the microphone.'):VCH.muted&&!VCH.stream?'Listening only — microphone not allowed.':want?`Connected to ${conn} of ${want}${conn<want?' — connecting…':''}.`:'You are in voice. Waiting for others to join.'}
 function olRoomExtras(){if(ON._ex)return;ON._ex=1;CH.joinT=Date.now();CH.seen.clear();$('#chList').innerHTML='';
- ON.unsub.push(DB.onAdd(rp('msg'),(k,m)=>chMsg(k,m)));ON.unsub.push(DB.on(rp('vc'),v=>vcMembers(v)));document.body.classList.add('ol')}
-function olExtrasOff(){vcLeave();ON._ex=0;VCH.members={};document.body.classList.remove('ol');chOpen(false);CH.unread=0;chBadge()}
+ ON.unsub.push(DB.onAdd(rp('msg'),(k,m)=>chMsg(k,m)));ON.unsub.push(DB.on(rp('vc'),v=>vcMembers(v)));document.body.classList.add('ol');vcAsk()}
+function vcAsk(){if(VCH.on||CH.noAsk===ON.code||!ON.code)return;setTimeout(()=>{if(!VCH.on&&ON.code&&CH.noAsk!==ON.code)$('#vcPrompt').classList.add('on')},1200)}
+function olExtrasOff(){$('#vcPrompt').classList.remove('on');vcLeave();ON._ex=0;VCH.members={};document.body.classList.remove('ol');chOpen(false);CH.unread=0;chBadge()}
 function mood(i,cls,ms){const e=i===V?$('#mechip'):document.getElementById('st'+i);if(!e||G.fast)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)}
 
 /* ---------- animation ---------- */
@@ -1628,6 +1637,7 @@ chInit();$('#bChat').onclick=()=>chOpen();$('#olChatBtn').onclick=()=>chOpen(tru
 $('#chForm').onsubmit=e=>{e.preventDefault();const i=$('#chIn');chSend(i.value);i.value=''};
 $('#chQuick').onclick=e=>{const b=e.target.closest('button');if(b)chSend(b.textContent)};
 $('#vcJoin').onclick=()=>VCH.on?vcLeave():vcJoin();
+$('#vcpGo').onclick=()=>vcJoin();$('#vcpX').onclick=()=>{CH.noAsk=ON.code;$('#vcPrompt').classList.remove('on')};
 $('#bMic').onclick=()=>VCH.on?vcMute():vcJoin();
 $('#olTot').onclick=e=>{const b=e.target.closest('button');if(!b||!ON.host)return;S.olTot=+b.dataset.v;save('bt-set',S);DB.update(rp(),{tot:+b.dataset.v});snd('tick')};
 $('#olStart').onclick=()=>olHostStart();
