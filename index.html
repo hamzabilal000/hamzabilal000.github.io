@@ -1005,7 +1005,7 @@ function mockDB(){/* test stand-in: shares data between tabs of one browser */
   on:(p,cb)=>{const l={p,t:'v',cb,j:undefined};L.push(l);setTimeout(fire,0);return()=>L.splice(L.indexOf(l),1)},
   onAdd:(p,cb)=>{const l={p,t:'c',cb,s:new Set()};L.push(l);setTimeout(fire,0);return()=>L.splice(L.indexOf(l),1)},
   presence:async(p,v,dv)=>{wr(t=>put(t,p,deep(v)));dis.push([p,dv])}}}
-function fireDB(){const F=window.FB,app=F.initializeApp(FBCFG),auth=F.getAuth(app),db=F.getDatabase(app),R=p=>F.ref(db,p);
+function fireDB(){const F=window.FB,app=F.initializeApp(FBCFG,/[?&]fresh=1/.test(location.search)?'t'+Date.now():undefined),auth=F.getAuth(app),db=F.getDatabase(app),R=p=>F.ref(db,p);
  return {now:()=>F.serverTimestamp(),
   init:async()=>{if(/[?&]fresh=1/.test(location.search))await F.setPersistence(auth,F.inMemoryPersistence);return await new Promise((ok,no)=>{const st=F.onAuthStateChanged(auth,u=>{if(u){st();ok(u.uid)}});F.signInAnonymously(auth).catch(no)})},
   get:async p=>(await F.get(R(p))).val(),set:(p,v)=>F.set(R(p),v),update:(p,o)=>F.update(R(p),o),
