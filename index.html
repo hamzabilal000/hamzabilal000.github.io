@@ -1034,9 +1034,14 @@ async function onlineMove(pi,p,legal){
  if(mine||hostAI){const c=await localMove(pi,p,legal,G.online.level);chk(run);return await mvPut(i,pi,c)}
  /* someone else's turn: wait for their move; the host plays for a player who has gone offline or is very slow */
  if(p.human)setStatus(`Waiting for <b>${esc(p.name)}</b>…`);
- let t0=Date.now(),done=false;const tm=setInterval(async()=>{if(done||run!==RUN){clearInterval(tm);return}
-   if(!G.online.host||!p.human)return;const on=olPeople(ON.room).some(x=>x.u===p.uid),wt=Date.now()-t0;
-   if((!on&&wt>12000)||wt>75000){clearInterval(tm);const c=aiChoose(pi,'medium');await mvPut(i,pi,c);if(!done)toast(`${esc(p.name)} took too long — the computer played for them.`,2200)}},1000);
+ /* backup: if the host is away (app in background, screen off), another player's device makes the computer's move.
+    Only one move can ever be saved for each turn, so every device still agrees. */
+ const ms=G.online.mySeat,rank=ms<0?-1:G.online.host?0:1+G.players.filter(q=>q.human&&q.i<ms).length;
+ let t0=Date.now(),done=false;const tm=setInterval(async()=>{if(done||run!==RUN){clearInterval(tm);return}if(rank<0)return;
+   const wt=Date.now()-t0;let go=false;
+   if(!p.human)go=wt>2500+rank*1200;
+   else{const on=olPeople(ON.room).some(x=>x.u===p.uid);go=(!on&&wt>12000+rank*1500)||wt>75000+rank*1500}
+   if(go){clearInterval(tm);const c=aiChoose(pi,p.human?'medium':G.online.level);await mvPut(i,pi,c);if(p.human&&!done)toast(`${esc(p.name)} took too long — the computer played for them.`,2200)}},500);
  for(;;){const m=await mvWait(i);chk(run);const c=find(m);if(c){done=true;clearInterval(tm);return c}
    delete ON.moves[G.online.gid][i];}
 }
