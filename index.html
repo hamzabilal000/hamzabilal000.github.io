@@ -1167,8 +1167,11 @@ function pHas(oi,s,me,smart){
  let pn=1;for(let j=0;j<h;j++){pn*=Math.max(0,U-out-j)/(U-j);if(pn<=0)break}
  return 1-pn;
 }
-function heuristic(pi,smart,P){
- P=P||{th:.82,fb:.92,fa:.75,dump:0,sh:6};
+function nextAct(pi){for(let k=1;k<G.N;k++){const i=(pi+k)%G.N,q=G.players[i];if(!q.out&&q.hand.length)return i}return -1}
+/* who must be passed before the trick reaches a player known to have no cards of suit s */
+function voidRisk(pi,s){let first=-1;const before=[];for(let k=1;k<G.N;k++){const i=(pi+k)%G.N,q=G.players[i];if(q.out||!q.hand.length)continue;if(G.voids[i].has(s)){first=i;break}before.push(i)}return {first,before}}
+function heuristic(pi,smart,P,mem=true){
+ P=P||{th:.82,fb:.92,fa:.75,dump:0,sh:6};mem=mem||smart;
  const p=G.players[pi],legal=legalMoves(p);
  if(legal.length===1)return legal[0];
  const hi=a=>a.reduce((m,c)=>c.r>m.r?c:m),lo=a=>a.reduce((m,c)=>c.r<m.r?c:m),suit=s=>p.hand.filter(c=>c.s===s);
@@ -1176,8 +1179,11 @@ function heuristic(pi,smart,P){
  if(!G.trick.length){
   const others=G.players.filter(o=>o.i!==pi&&!o.out&&o.hand.length);let best=null,bs=-1e9;
   for(const s of SU){const m=suit(s);if(!m.length)continue;
-   const pc=others.reduce((a,o)=>a*pHas(o.i,s,pi,smart),1);let c,v;
-   if(pc>=P.th){c=hi(m);v=100+pc*20+c.r}else{c=lo(m);v=pc*60-c.r*1.2+(m.length<=2?P.sh:0)}
+   let c,v;const vr=mem?voidRisk(pi,s):{first:-1};
+   if(vr.first>=0){/* someone already showed they have none: a thulla is coming. Only lead it if forced, lowest card, and never straight into the player next to us */
+    c=lo(m);v=(vr.before.length?-60+vr.before.length*8:-500)-c.r}
+   else{const pc=others.reduce((a,o)=>a*pHas(o.i,s,pi,smart),1);
+   if(pc>=P.th){c=hi(m);v=100+pc*20+c.r}else{c=lo(m);v=pc*60-c.r*1.2+(m.length<=2?P.sh:0)}}
    if(v>bs){bs=v;best=c}}
   return best;
  }
@@ -1198,8 +1204,9 @@ function heuristic(pi,smart,P){
 function aiChoose(pi,level){
  const legal=legalMoves(G.players[pi]);
  if(legal.length===1)return legal[0];
- if(level==='easy')return Math.random()<.45?legal[Math.random()*legal.length|0]:heuristic(pi,false);
- if(level==='medium')return heuristic(pi,false);
+ const leading=!G.trick.length&&!G.first;
+ if(level==='easy'){if(Math.random()<.45){let pool=legal;if(leading){const nx=nextAct(pi),ok=legal.filter(c=>nx<0||!G.voids[nx].has(c.s));if(ok.length)pool=ok}return pool[Math.random()*pool.length|0]}return heuristic(pi,false,null,Math.random()<.8)}
+ if(level==='medium')return heuristic(pi,false,null,true);
  if(level==='expert'){try{return expertChoose(pi)}catch(e){console.error(e)}}
  return heuristic(pi,true);
 }
@@ -1269,7 +1276,8 @@ function expertChoose(pi){
  const p=G.players[pi],legal=legalMoves(p);
  if(legal.length===1)return legal[0];
  if(G.first)return legal.reduce((m,c)=>c.r>m.r?c:m);
- const cand=legal.slice();
+ let cand=legal.slice();
+ if(!G.trick.length){const nx=nextAct(pi),ok=cand.filter(c=>nx<0||!G.voids[nx].has(c.s));if(ok.length)cand=ok}
  if(cand.length===1)return cand[0];
  const n=cand.length,sc=new Float64Array(n),t0=performance.now(),budget=(window.__TEST?60:120)+25*G.N;let it=0;
  const ac=G.players.filter(q=>!q.out&&q.hand.length),tot=ac.reduce((n,q)=>n+q.hand.length,0);
