@@ -158,7 +158,24 @@ header::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;heigh
 .t3{transform-style:preserve-3d}
 .t3>div{position:absolute;inset:0;border-radius:8%;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:-2px 4px 12px rgba(0,0,0,.45)}
 .t3>.b{transform:rotateY(180deg)}
-#srow{position:relative}
+#srow{position:relative}#result .btn:disabled{opacity:.6;filter:saturate(.5)}
+.olb{background:var(--ind)!important;box-shadow:0 0 0 2px var(--yel) inset!important}
+#online{z-index:62}
+#online[data-v=home] .olLobby,#online[data-v=lobby] .olHome{display:none}
+.olJoin{display:grid;grid-template-columns:1fr auto;gap:8px}.olJoin .btn{margin:0;padding:0 22px}
+#olCode{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center}
+#olErr.bad{color:var(--red);font-weight:700}
+.olCodeBig{font:400 52px/1 'Yatra One',serif;letter-spacing:.12em;text-align:center;color:var(--ind);margin:2px 0 10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.row3 .btn{margin:0;padding:0 6px;font-size:14px}
+.olPpl{list-style:none;padding:0!important;margin:0 0 6px!important;display:grid;gap:4px}
+.olPpl li{display:flex!important;justify-content:flex-start!important;grid-template-columns:none!important;align-items:center;gap:8px;background:rgba(31,44,94,.07);border-radius:10px;padding:8px 10px;font-size:16px}
+.olPpl .dot{width:9px;height:9px;border-radius:50%;background:var(--leaf);box-shadow:0 0 0 3px rgba(47,111,79,.2)}
+.olPpl .pn{flex:1;text-align:left}.olPpl .tag{margin-left:4px;font-size:12px;font-weight:800;background:var(--terra);color:var(--cream);border-radius:6px;padding:1px 6px}.olPpl .tag.me{background:var(--ind)}
+.olWait{text-align:center;font-weight:700}
+#online .pt{margin:0;text-align:center;font-weight:800;color:var(--terra)}
+#olHostOff{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;font-weight:800;padding:6px 14px;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#olHostOff[hidden]{display:none}
+
 .mpb{background:var(--leaf)!important}
 #multi .seg button:disabled{opacity:.3}
 #mpNames{display:grid;gap:8px;margin-bottom:6px}
@@ -263,6 +280,7 @@ body.mp #mechip #meName{display:block!important;max-width:84px}
       <div class="seg" data-k="level" role="group" aria-labelledby="lL"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button><button data-v="expert">Expert</button></div>
       <p class="note lvlNote"></p>
       <button class="btn" id="bPlay"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><use href="#s-S" style="color:#fff8ea"/></svg>Play</button>
+      <button class="btn olb" id="bOnline"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg>Play online with friends</button>
       <button class="btn mpb" id="bMulti"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="9" r="2.5"/><path d="M2.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M13.5 15.2c.9-.8 1.9-1.2 3-1.2 2.3 0 4 1.5 4.5 4.5"/></svg>Play with friends on this phone</button>
       <div class="row2"><button class="btn alt" data-open="settings">More options</button><button class="btn alt" data-open="rules">How to play</button></div>
       <div class="stats" id="stats1"></div>
@@ -270,6 +288,38 @@ body.mp #mechip #meName{display:block!important;max-width:84px}
   </div>
 </div>
 
+<div class="ov" id="online" role="dialog" aria-label="Play online" data-v="home">
+  <div class="panel">
+    <button class="x" id="olX" aria-label="Close">×</button>
+    <div class="olHome">
+      <h2>Play online</h2>
+      <p class="note">Play with friends on their own phones, anywhere. One person makes a room and shares the code. Empty seats get computer players.</p>
+      <div class="lab">Your name</div>
+      <input class="inp" id="olName" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Your name">
+      <div class="lab">Make a room</div>
+      <button class="btn" id="olMake">Create a room</button>
+      <div class="lab">Or join a friend's room</div>
+      <div class="olJoin"><input class="inp" id="olCode" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Room code"><button class="btn" id="olGo">Join</button></div>
+      <p class="note" id="olErr" role="status"></p>
+    </div>
+    <div class="olLobby">
+      <p class="pt">Room code</p>
+      <div class="olCodeBig" id="olRoomCode">-----</div>
+      <div class="row3"><button class="btn alt" id="olWa">WhatsApp</button><button class="btn alt" id="olSh">Share</button><button class="btn alt" id="olCp">Copy link</button></div>
+      <div class="lab">In the room</div>
+      <ul class="olPpl" id="olPpl"></ul>
+      <p class="note" id="olSeatsNote"></p>
+      <div id="olHostBox">
+        <div class="lab">Seats at the table</div>
+        <div class="seg" id="olTot" role="group" aria-label="Seats"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button><button data-v="6">6</button></div>
+        <button class="btn" id="olStart" disabled>Start game</button>
+      </div>
+      <div id="olGuestBox"><p class="note olWait" id="olWaitHost"></p></div>
+      <button class="btn alt" id="olLeave">Leave room</button>
+    </div>
+  </div>
+</div>
+<div id="olHostOff" hidden>The host's internet dropped — waiting for them to come back…</div>
 <div class="ov" id="multi" role="dialog" aria-label="Play with friends">
   <div class="panel">
     <button class="x" data-close aria-label="Close">×</button>
@@ -721,13 +771,13 @@ function speak(l,k,p){if(S.voice!=='robot'||S.vol==='off'||!window.speechSynthes
 const buzz=p=>{try{if(S.vib&&navigator.vibrate)navigator.vibrate(p)}catch(e){}};
 
 /* ---------- state ---------- */
-let V=0;const HUES=[0,140,250,55,190,300];const isMe=p=>!!p&&p.human&&!(G&&G.multi);const others=()=>{const a=[];for(let k=1;k<G.N;k++)a.push(G.players[(V+k)%G.N]);return a};const avaUse=p=>`<use href="#a-${p.human?'you':p.ani}"/>`;const hueSt=p=>p&&p.human&&G&&G.multi?` style="filter:hue-rotate(${HUES[p.hue||0]}deg)"`:'';
+let V=0;const HUES=[0,140,250,55,190,300];const isMe=p=>!!p&&p.human&&!(G&&G.multi)&&!(G&&G.online&&p.i!==G.online.mySeat);const others=()=>{const a=[];for(let k=1;k<G.N;k++)a.push(G.players[(V+k)%G.N]);return a};const avaUse=p=>`<use href="#a-${p.human?'you':p.ani}"/>`;const hueSt=p=>p&&p.human&&G&&(G.multi||G.online)?` style="filter:hue-rotate(${HUES[p.hue||0]}deg)"`:'';
 let G=null,RUN=0,PAUSED=false,pick=null,sel=null,CW=60,TW=56,AV=56,DEALER=-1;
 const SP={slow:1.45,normal:1,fast:.55};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPD=()=>(G&&G.fast)?.05:SP[S.speed]*(RM?.6:1)*(window.__TEST?.02:1);
 const chk=run=>{if(run!==RUN)throw ABORT};
-async function wait(ms){const run=RUN;await new Promise(r=>setTimeout(r,ms*SPD()));while(PAUSED&&run===RUN)await new Promise(r=>setTimeout(r,150));chk(run)}
+async function wait(ms){const run=RUN;await new Promise(r=>setTimeout(r,ms*SPD()));while(PAUSED&&run===RUN&&!(G&&G.online))await new Promise(r=>setTimeout(r,150));chk(run)}
 const active=()=>G.players.filter(q=>!q.out&&q.hand.length);
 const who=p=>isMe(p)?'You':p.name;
 const myName=()=>(S.name||'').trim()||'You';
@@ -874,9 +924,10 @@ function buildSay(){$('#sayMenu').innerHTML='<div class="hd">Say it out loud</di
 function sayMenu(on){const m=$('#sayMenu'),b=$('#bSay');on=on??!m.classList.contains('on');m.classList.toggle('on',on);b.setAttribute('aria-expanded',String(on));if(on){actx();preloadVoices();ME_LINES.forEach(c=>loadBuf('v_'+c.f));const f=m.querySelector('button');f&&f.focus({preventScroll:true})}}
 function meSay(i){const c=ME_LINES[i];if(!c)return;sayMenu(false);const e=$('#meBub');e.innerHTML=`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;e.classList.remove('on');void e.offsetWidth;e.classList.add('on');
  let d=0;if(S.vol!=='off'){actx();const go=()=>{if(SB['v_'+c.f]){d=playBuf('v_'+c.f,{g:1.2,dry:true});if(AC)VBUSY=Math.max(VBUSY,AC.currentTime+d)}};go();if(!d&&SBL['v_'+c.f])SBL['v_'+c.f].then(go)}
+ if(G&&G.online&&G.online.mySeat>=0&&DB&&ON.code)DB.set(rp('ch/'+Date.now()+'_'+G.online.mySeat),{s:G.online.mySeat,i,g:G.online.gid,t:Date.now()}).catch(()=>{});
  buzz(15);clearTimeout(meBubT);meBubT=setTimeout(()=>e.classList.remove('on'),Math.max(2000,(d||1.6)*1000+600));
- if(G&&!G.over&&Math.random()<.55&&(i===0||i===1||i===4)){const opp=active().filter(q=>!q.human);if(opp.length){const q=pickOne(opp);setTimeout(()=>{if(G&&!G.fast)say(q.i,pickOne(LINES.take))},Math.max(1300,(d||1.4)*1000+250))}}}
-function setMe(){const p=G.players[V];document.body.classList.toggle('mp',!!G.multi);$('#meName').textContent=G.multi?p.name:myName();const a=$('#meAva');if(a)a.style.filter=G.multi?`hue-rotate(${HUES[p.hue||0]}deg)`:''}
+ if(G&&!G.online&&!G.over&&Math.random()<.55&&(i===0||i===1||i===4)){const opp=active().filter(q=>!q.human);if(opp.length){const q=pickOne(opp);setTimeout(()=>{if(G&&!G.fast)say(q.i,pickOne(LINES.take))},Math.max(1300,(d||1.4)*1000+250))}}}
+function setMe(){const p=G.players[V];document.body.classList.toggle('mp',!!G.multi);$('#meName').textContent=G.multi||G.online?p.name:myName();const a=$('#meAva');if(a)a.style.filter=G.multi||G.online?`hue-rotate(${HUES[p.hue||0]}deg)`:''}
 function handoff(pi){return new Promise((res,rej)=>{const run=RUN,p=G.players[pi],o=$('#pass');sel=null;G.hide=true;renderHand();
  $('#passAva').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true"${hueSt(p)}>${avaUse(p)}</svg>`;$('#passName').textContent=p.name;$('#passBtn').textContent=`I'm ${p.name} — show my cards`;
  $('#passLast').innerHTML=statusEl.innerHTML;const n=p.hand.length;$('#passInfo').textContent=`${n} card${n===1?'':'s'} in hand`;
@@ -892,6 +943,117 @@ function mpRender(){const h=MP.h,maxA=6-h,minA=Math.max(0,3-h);MP.a=Math.max(min
  $('#mpNames').innerHTML=Array.from({length:h},(_,k)=>`<label class="mpn"><span class="mpa"><svg viewBox="0 0 100 100" aria-hidden="true" style="filter:hue-rotate(${HUES[k]}deg)"><use href="#a-you"/></svg></span><input class="inp" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Player ${k+1}" aria-label="Name of player ${k+1}" value="${esc(MP.names[k]||'')}"></label>`).join('');
  $('#mpSum').textContent=`${h+MP.a} players at the table: ${h} ${h===1?'person':'people'}${MP.a?` + ${MP.a} computer${MP.a===1?'':'s'}`:''}.`}
 function mpStart(){const names=[...document.querySelectorAll('#mpNames input')].map((i,k)=>(i.value.trim()||`Player ${k+1}`).slice(0,14));MP.names=names.slice();save('bt-mp',MP);actx();updMusic();newGame({multi:{names,total:MP.h+MP.a}})}
+/* ---------- ONLINE MULTIPLAYER ---------- */
+/* Firebase settings: filled in after the Firebase project is made */
+const FBCFG={apiKey:"AIzaSyBeS2I8KZap4SnoxxVyDcsIVeUDdRc7UA0",authDomain:"bhabhi-thulla-1ef45.firebaseapp.com",databaseURL:"https://bhabhi-thulla-1ef45-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"bhabhi-thulla-1ef45",storageBucket:"bhabhi-thulla-1ef45.firebasestorage.app",messagingSenderId:"44937326193",appId:"1:44937326193:web:eb70b3ca6e2ce78d52f5d0"};
+const ON={uid:null,code:null,room:null,host:false,ready:false,moves:{},waits:{},unsub:[],gStarted:0,chatT:0,ppl:{}};
+const CODECH='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let DB=null;
+function mockDB(){/* test stand-in: shares data between tabs of one browser */
+ const bc=new BroadcastChannel('bt-mock'),L=[],rd=()=>{try{return JSON.parse(localStorage.getItem('bt-mockdb')||'{}')}catch(e){return {}}},
+ at=(t,p)=>p.split('/').filter(Boolean).reduce((o,k)=>o==null?null:o[k]??null,t),
+ put=(t,p,v)=>{const ks=p.split('/').filter(Boolean);let o=t;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=='object'||o[k]===null)o[k]={};o=o[k]});if(v===null)delete o[ks.at(-1)];else o[ks.at(-1)]=v},
+ fire=()=>{const t=rd();for(const l of L){const v=at(t,l.p);if(l.t==='v'){const j=JSON.stringify(v);if(j!==l.j){l.j=j;l.cb(v)}}else if(v&&typeof v==='object')for(const k of Object.keys(v).sort((a,b)=>isNaN(a)||isNaN(b)?a<b?-1:1:a-b))if(!l.s.has(k)){l.s.add(k);l.cb(k,v[k])}}},
+ wr=f=>{const t=rd();const r=f(t);localStorage.setItem('bt-mockdb',JSON.stringify(t));bc.postMessage(1);setTimeout(fire,0);return r};
+ bc.onmessage=()=>fire();let dis=[];addEventListener('pagehide',()=>dis.forEach(([p,v])=>wr(t=>put(t,p,v))));
+ const val=v=>v&&v.__ts?Date.now():v,deep=v=>JSON.parse(JSON.stringify(v,(k,x)=>x&&x.__ts?Date.now():x));
+ return {now:()=>({__ts:1}),init:async()=>{let u=sessionStorage.getItem('bt-mockuid');if(!u){u='u'+Math.random().toString(36).slice(2,9);sessionStorage.setItem('bt-mockuid',u)}return u},
+  get:async p=>at(rd(),p),set:async(p,v)=>wr(t=>put(t,p,deep(v))),update:async(p,o)=>wr(t=>{for(const k in o)put(t,p+'/'+k,deep(o[k]))}),
+  setOnce:async(p,v)=>wr(t=>{if(at(t,p)!=null)return false;put(t,p,deep(v));return true}),
+  on:(p,cb)=>{const l={p,t:'v',cb,j:undefined};L.push(l);setTimeout(fire,0);return()=>L.splice(L.indexOf(l),1)},
+  onAdd:(p,cb)=>{const l={p,t:'c',cb,s:new Set()};L.push(l);setTimeout(fire,0);return()=>L.splice(L.indexOf(l),1)},
+  presence:async(p,v,dv)=>{wr(t=>put(t,p,deep(v)));dis.push([p,dv])}}}
+function fireDB(){const F=window.FB,app=F.initializeApp(FBCFG),auth=F.getAuth(app),db=F.getDatabase(app),R=p=>F.ref(db,p);
+ return {now:()=>F.serverTimestamp(),
+  init:async()=>{if(/[?&]fresh=1/.test(location.search))await F.setPersistence(auth,F.inMemoryPersistence);return await new Promise((ok,no)=>{const st=F.onAuthStateChanged(auth,u=>{if(u){st();ok(u.uid)}});F.signInAnonymously(auth).catch(no)})},
+  get:async p=>(await F.get(R(p))).val(),set:(p,v)=>F.set(R(p),v),update:(p,o)=>F.update(R(p),o),
+  setOnce:async(p,v)=>{const r=await F.runTransaction(R(p),cur=>cur===null?v:undefined,{applyLocally:false});return r.committed},
+  on:(p,cb)=>F.onValue(R(p),sn=>cb(sn.val())),
+  onAdd:(p,cb)=>F.onChildAdded(R(p),sn=>cb(sn.key,sn.val())),
+  presence:async(p,v,dv)=>{await F.onDisconnect(R(p)).set(dv);await F.set(R(p),v)}}}
+function loadScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+const MOCK=/[?&]mock=1/.test(location.search);
+async function netInit(){if(ON.ready)return true;
+ if(MOCK)DB=mockDB();else{if(!FBCFG)throw new Error('setup');if(!window.FB)await loadScript('fb.js?v='+SNDV);DB=fireDB()}
+ ON.uid=await DB.init();ON.ready=true;return true}
+const rp=(x='')=>`rooms/${ON.code}${x?'/'+x:''}`;
+function olMsg(t,err){const e=$('#olErr');e.textContent=t||'';e.classList.toggle('bad',!!err)}
+function olName(){const v=($('#olName').value||'').trim().slice(0,14);return v||myName()}
+async function olCreate(){olMsg('Making your room…');try{await netInit()}catch(e){return olMsg(e.message==='setup'?'Online play is not switched on yet. It needs the Firebase settings first.':'Could not connect. Check your internet and try again.',1)}
+ let code='';for(let t=0;t<6;t++){code=Array.from({length:5},()=>CODECH[Math.random()*CODECH.length|0]).join('');if(!(await DB.get('rooms/'+code)))break}
+ ON.code=code;ON.host=true;S.name=olName();save('bt-set',S);
+ await DB.set(rp(),{host:ON.uid,st:'lobby',tot:Math.max(3,Math.min(6,S.olTot||4)),t:DB.now()});await olEnter()}
+async function olJoin(code){code=(code||$('#olCode').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==5)return olMsg('Room codes have 5 letters or numbers.',1);
+ olMsg('Joining…');try{await netInit()}catch(e){return olMsg(e.message==='setup'?'Online play is not switched on yet. It needs the Firebase settings first.':'Could not connect. Check your internet and try again.',1)}
+ const r=await DB.get('rooms/'+code);if(!r||r.st==='closed')return olMsg(`No open room with code ${code}. Check the code.`,1);
+ ON.code=code;ON.host=r.host===ON.uid;S.name=olName();save('bt-set',S);await olEnter()}
+async function olEnter(){olStop();ON.moves={};ON.gStarted=0;
+ await DB.presence(rp('ppl/'+ON.uid),{n:S.name||myName(),t:DB.now(),on:true},{n:S.name||myName(),t:0,on:false});
+ try{history.replaceState(null,'','?room='+ON.code+(MOCK?'&mock=1':''))}catch(e){}
+ ON.unsub.push(DB.on(rp(),r=>olRoom(r)));
+ ON.unsub.push(DB.onAdd(rp('ch'),(k,m)=>olChat(m)));
+ olView('lobby')}
+function olStop(){ON.unsub.forEach(f=>{try{f()}catch(e){}});ON.unsub=[];if(ON.mvUn){try{ON.mvUn()}catch(e){}ON.mvUn=null}}
+function olView(v){$('#online').dataset.v=v;if(!$('#online').classList.contains('on')){closeAll();$('#start').classList.remove('on');$('#online').classList.add('on')}}
+function olPeople(r){return Object.entries(r&&r.ppl||{}).map(([u,p])=>({u,...p})).filter(p=>p.on).sort((a,b)=>(a.t||0)-(b.t||0))}
+function olRoom(r){ON.room=r;if(!r)return;
+ if(r.st==='closed'&&!ON.host){toast('The host closed the room.',2600);olLeave(true);return}
+ ON.host=r.host===ON.uid;
+ const ppl=olPeople(r),tot=r.tot||4;
+ $('#olRoomCode').textContent=ON.code;
+ $('#olPpl').innerHTML=ppl.map((p,k)=>`<li><span class="dot"></span><span class="pn"><b>${esc(p.n)}</b>${p.u===r.host?' <span class="tag">host</span>':''}${p.u===ON.uid?' <span class="tag me">you</span>':''}${k>=tot?' <span class="tag">waiting</span>':''}</span></li>`).join('');
+ const h=Math.min(ppl.length,tot);$('#olSeatsNote').textContent=`${tot} seats: ${h} ${h===1?'person':'people'}${tot-h?` + ${tot-h} computer${tot-h===1?'':'s'}`:''}.`;
+ $('#olHostBox').hidden=!ON.host;$('#olGuestBox').hidden=ON.host;
+ $('#olTot').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===tot)));
+ $('#olStart').disabled=ppl.length<2;$('#olStart').textContent=ppl.length<2?'Waiting for friends to join…':'Start game';
+ const hn=(r.ppl&&r.ppl[r.host]&&r.ppl[r.host].n)||'the host';$('#olWaitHost').textContent=r.st==='play'?`A game is being played. You will join the next one when ${hn} starts it.`:`Waiting for ${hn} to start the game…`;
+ if(r.g&&r.st==='play'&&r.g.id!==ON.gStarted)olStartGame(r.g);
+ if(G&&G.online&&G.online.host===false&&ON.host)G.online.host=true;
+ if(G&&G.online){const hostOn=ppl.some(p=>p.u===r.host);$('#olHostOff').hidden=hostOn}
+ if(G&&G.online&&G.over)onlineResult()}
+async function olHostStart(){const r=ON.room;if(!r||!ON.host)return;const ppl=olPeople(r),tot=r.tot||4,hum=ppl.slice(0,tot);if(hum.length<2)return;
+ const ai=shuffle(ANIMALS.slice()).slice(0,tot-hum.length);
+ const seats=shuffle([...hum.map(p=>({u:p.u,n:p.n})),...ai.map(a=>({a:a.k,n:a.n}))]);
+ const dl=Math.random()*tot|0,sd=newSeed(),id=((r.g&&r.g.id)||0)+1;
+ await DB.update(rp(),{st:'play',g:{id,code:mkCode(tot,dl,sd[0],sd[1]),seats,rules:{last:S.lastRule,free:!!S.freeFirst,level:S.level},t:DB.now()}});snd('ui')}
+function olStartGame(g){ON.gStarted=g.id;const my=g.seats.findIndex(x=>x.u===ON.uid);
+ if(ON.mvUn){try{ON.mvUn()}catch(e){}}ON.moves[g.id]={};
+ ON.mvUn=DB.onAdd(rp('mv/'+g.id),(k,m)=>{(ON.moves[g.id]=ON.moves[g.id]||{})[k]=m;const w=ON.waits[g.id+':'+k];if(w)w()});
+ $('#online').classList.remove('on');ON.chatT=Date.now();actx();updMusic();
+ newGame({code:g.code,online:{g,mySeat:my,host:ON.host}});
+ if(my<0)toast('You are watching this game. You will play in the next one.',3000)}
+function mvAt(i){const m=ON.moves[G.online.gid];return m&&m[i]}
+async function mvPut(i,pi,c){const ok=await DB.setOnce(rp(`mv/${G.online.gid}/${i}`),{p:pi,c:c.id});if(ok)return c;
+ const m=await DB.get(rp(`mv/${G.online.gid}/${i}`));return m&&legalMoves(G.players[pi]).find(x=>x.id===m.c)||c}
+function mvWait(i){return new Promise(res=>{const key=G.online.gid+':'+i;if(mvAt(i))return res(mvAt(i));ON.waits[key]=()=>{delete ON.waits[key];res(mvAt(i))}})}
+async function onlineMove(pi,p,legal){
+ const i=G.mi,run=RUN,find=m=>m&&m.p===pi&&legal.find(c=>c.id===m.c);
+ G.fast=!!mvAt(i+1);
+ let have=find(mvAt(i));if(have)return have;
+ const mine=p.human&&!p.remote,hostAI=!p.human&&G.online.host;
+ if(mine||hostAI){const c=await localMove(pi,p,legal,G.online.level);chk(run);return await mvPut(i,pi,c)}
+ /* someone else's turn: wait for their move; the host plays for a player who has gone offline or is very slow */
+ if(p.human)setStatus(`Waiting for <b>${esc(p.name)}</b>…`);
+ let t0=Date.now(),done=false;const tm=setInterval(async()=>{if(done||run!==RUN){clearInterval(tm);return}
+   if(!G.online.host||!p.human)return;const on=olPeople(ON.room).some(x=>x.u===p.uid),wt=Date.now()-t0;
+   if((!on&&wt>12000)||wt>75000){clearInterval(tm);const c=aiChoose(pi,'medium');await mvPut(i,pi,c);if(!done)toast(`${esc(p.name)} took too long — the computer played for them.`,2200)}},1000);
+ for(;;){const m=await mvWait(i);chk(run);const c=find(m);if(c){done=true;clearInterval(tm);return c}
+   delete ON.moves[G.online.gid][i];}
+}
+function olChat(m){if(!G||!G.online||!m||m.g!==G.online.gid||m.s===G.online.mySeat||(m.t||0)<ON.chatT-5000)return;const c=ME_LINES[m.i],e=document.querySelector('#st'+m.s+' .bub');if(!c||!e)return;
+ clearTimeout(e._t);e.classList.remove('on','pl','pb');e.innerHTML=`${esc(c.r)}<span class="u" lang="ur">${c.u}</span>`;{const st=$('#st'+m.s),r=st.getBoundingClientRect(),tr=tbl.getBoundingClientRect();if(r.top<tr.top+tr.height*.25)e.classList.add('pb');else if(r.left+r.width/2>tr.left+tr.width/2)e.classList.add('pl')}void e.offsetWidth;e.classList.add('on');
+ let d=0;if(S.vol!=='off'){actx();loadBuf('v_'+c.f);const go=()=>{d=playVoice(c,G.players[m.s])};if(SB['v_'+c.f])go();else if(SBL['v_'+c.f])SBL['v_'+c.f].then(go)}
+ e._t=setTimeout(()=>e.classList.remove('on'),Math.max(2200,(d||1.6)*1000+600))}
+function onlineResult(){if(!G||!G.online)return;const h=G.online.host;$('#bAgain').disabled=!h;$('#bAgain').textContent=h?'Play again (everyone)':'Waiting for the host to start again…';$('#bReplay').style.display='none';$('#bSet').textContent='Leave room'}
+async function olLeave(quiet){const wasHost=ON.host,code=ON.code;olStop();RUN++;if(pick){pick.rej(ABORT);pick=null}
+ if(DB&&code){try{await DB.update(`rooms/${code}/ppl/${ON.uid}`,{on:false});if(wasHost)await DB.update(`rooms/${code}`,{st:'closed'})}catch(e){}}
+ ON.code=null;ON.room=null;ON.host=false;try{history.replaceState(null,'',location.pathname+(MOCK?'?mock=1':''))}catch(e){}
+ G=null;$('#bAgain').disabled=false;$('#bAgain').textContent='Play again';$('#bReplay').style.display='';$('#bSet').textContent='Main screen';$('#olHostOff').hidden=true;
+ closeAll();$('#online').classList.remove('on');$('#start').classList.add('on');if(!quiet)snd('ui')}
+function olShare(how){const url=location.origin+location.pathname+'?room='+ON.code,txt=`Come play Bhabhi Thulla with me! Room code: ${ON.code}`;
+ if(how==='wa'){open('https://wa.me/?text='+encodeURIComponent(txt+'\n'+url),'_blank');return}
+ if(how==='share'&&navigator.share){navigator.share({title:'Bhabhi Thulla',text:txt,url}).catch(()=>{});return}
+ const done=()=>toast('Link copied — send it to your friends.',1800);if(navigator.clipboard)navigator.clipboard.writeText(txt+' '+url).then(done,()=>prompt('Copy this link:',url));else prompt('Copy this link:',url)}
 function mood(i,cls,ms){const e=i===V?$('#mechip'):document.getElementById('st'+i);if(!e||G.fast)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls);setTimeout(()=>e.classList.remove(cls),ms)}
 
 /* ---------- animation ---------- */
@@ -984,11 +1146,14 @@ function newGame(opt={}){
  if(pick){pick.rej(ABORT);pick=null}sel=null;PAUSED=false;
  try{document.getAnimations().forEach(a=>{if(flyEl.contains(a.effect&&a.effect.target))a.cancel()})}catch(e){}
  flyEl.innerHTML='';
- const MU=opt.multi||null,HN=MU?MU.names.length:1,N=MU?MU.total:pc?pc.N:S.players,an=opt.ani&&opt.ani.length===N-HN?opt.ani:shuffle(ANIMALS.slice()).slice(0,N-HN);V=0;
+ const OL=opt.online||null,MU=opt.multi||null,HN=MU?MU.names.length:1,N=OL?OL.g.seats.length:MU?MU.total:pc?pc.N:S.players,an=OL?[]:opt.ani&&opt.ani.length===N-HN?opt.ani:shuffle(ANIMALS.slice()).slice(0,N-HN);V=OL&&OL.mySeat>=0?OL.mySeat:0;
  if(pc)DEALER=pc.dl;else DEALER=DEALER<0||DEALER>=N?Math.random()*N|0:(DEALER+1)%N;
  const sd=pc?[pc.a,pc.b]:newSeed();
  G={N,multi:MU,hide:!!MU,players:MU?MU.names.map((nm,k)=>({i:k,name:nm,human:true,hue:k,hand:[],out:false,place:0})):[{i:0,name:myName(),human:true,hand:[],out:false,place:0}],waste:[],trick:[],lead:null,order:[],pos:0,turn:-1,firstLead:true,first:!!S.freeFirst,rules:{last:S.lastRule,free:!!S.freeFirst},places:[],voids:[],known:[],fast:false,bhabhi:-1,winId:null,newIds:null,dealt:null,dealer:DEALER,seed:String(Math.random()).slice(2,8),sd,code:mkCode(N,DEALER,sd[0],sd[1]),ani:an,start:null};
  const lk=shuffle(LK.slice());an.forEach((a,k)=>{const pk=VP[a.k];G.players.push({i:k+HN,name:a.n,ani:a.k,human:false,hand:[],out:false,place:0,lng:pk&&pk.lang==='en'?'e':pk?(Math.random()<.5?'u':'r'):lk[k%3]})});preloadVoices();
+ G.grng=mkRng((sd[0]^0x5bd1e995)>>>0,(sd[1]+0x9e3779b9)>>>0);
+ if(OL){const R=OL.g.rules||{};G.online={gid:OL.g.id,mySeat:OL.mySeat,host:OL.host,level:R.level||'hard'};G.mi=0;G.rules={last:R.last||'away',free:!!R.free};G.first=!!R.free;
+  G.players=OL.g.seats.map((x,k)=>x.u?{i:k,name:x.n,human:true,remote:k!==OL.mySeat,uid:x.u,hue:k,hand:[],out:false,place:0}:{i:k,name:x.n,ani:x.a,human:false,hand:[],out:false,place:0,lng:VP[x.a]&&VP[x.a].lang==='en'?'e':'u'});G.ani=[];preloadVoices()}
  for(let i=0;i<N;i++){G.voids.push(new Set());G.known.push(new Set())}
  handEls.forEach(e=>e.remove());handEls.clear();$('#petals').innerHTML='';
  closeAll();$('#start').classList.remove('on');$('#pass').classList.remove('on');
@@ -1027,6 +1192,10 @@ async function playTrick(leader){
 async function getMove(pi){
  const p=G.players[pi],legal=legalMoves(p);
  setTurn(pi);
+ if(G.online){const c=await onlineMove(pi,p,legal);G.mi++;return c}
+ return await localMove(pi,p,legal);
+}
+async function localMove(pi,p,legal,lvl){
  if(p.human){
   if(G.firstLead&&!G.trick.length){await wait(650);return legal[0]}
   if(G.multi&&(pi!==V||G.hide))await handoff(pi);
@@ -1035,8 +1204,8 @@ async function getMove(pi){
   return await humanMove(legal);
  }
  const t0=performance.now();
- const c=aiChoose(pi,S.level);
- const el=performance.now()-t0,think=(S.level==='expert'?650:430)+Math.random()*420;
+ const L_=lvl||S.level,c=aiChoose(pi,L_);
+ const el=performance.now()-t0,think=(L_==='expert'?650:430)+Math.random()*420;
  await wait(Math.max(120,think-el/SPD()));
  return c;
 }
@@ -1078,7 +1247,7 @@ async function doPlay(pi,c){
  const el=await throwCard(c,from,{x:tr.left+tp.x+TW/2,y:tr.top+tp.y+TW*.7},{style,flip:!(p.human&&pi===V),w0,w1:TW,r0:p.human&&pi===V?0:(hash(c.id)%40)-20,r1:tp.rot});
  if(style==='slap'&&!G.fast){tbl.classList.remove('bump');void tbl.offsetWidth;tbl.classList.add('bump')}
  renderTrick();el.remove();chk(run);
- if(p.hand.length===1&&!G.first&&!G.firstLead){if(p.human){if(G.multi)toast(`${esc(p.name)}: last card!`,1700);else toastL(LINES.meLast[0],'',1700)}else say(pi,pickOne(LINES.last));snd('last')}
+ if(p.hand.length===1&&!G.first&&!G.firstLead){if(p.human){if(G.multi||(G.online&&pi!==V))toast(`${esc(p.name)}: last card!`,1700);else toastL(LINES.meLast[0],'',1700)}else say(pi,pickOne(LINES.last));snd('last')}
 }
 function tease(w,th,n){
  if(G.fast)return;snd('tease');if(n>=6)setTimeout(()=>snd('gasp'),150);buzz([20,60,20]);mood(w,'sad',1500);
@@ -1105,7 +1274,7 @@ async function finishTrick(th){
   snd('pick');await sweep(seatPage(w),w===0?CW:AV*.5,w!==0);
   W.hand.push(...cs);cs.forEach(c=>{G.known[w].add(c.id);G.voids[w].delete(c.s)});
   G.trick=[];G.lead=null;G.winId=null;
-  if(W.human){if(W.i===V){G.newIds=new Set(cs.map(c=>c.id));setTimeout(()=>{if(G)G.newIds=null},1900)}if(G.multi)toast(`${esc(W.name)} picks up ${cs.length} cards!`,2400);else toastL(pickOne(LINES.meTease),`(+${cs.length} cards)`,2400)}else say(w,pickOne(LINES.take));
+  if(W.human){if(W.i===V){G.newIds=new Set(cs.map(c=>c.id));setTimeout(()=>{if(G)G.newIds=null},1900)}if(G.multi||(G.online&&W.i!==V))toast(`${esc(W.name)} picks up ${cs.length} cards!`,2400);else toastL(pickOne(LINES.meTease),`(+${cs.length} cards)`,2400)}else say(w,pickOne(LINES.take));
   renderHand();updSeats();
   outs(w);
   if(!active().some(q=>q.i!==w))return lose(w);
@@ -1121,7 +1290,7 @@ async function finishTrick(th){
  if(!W.hand.length){
   if(others.length>=2&&(G.rules.last==='away'||!pool.length)){markOut(W);return nextActive(w)}
   if(others.length>=1&&pool.length){
-   const c=pool[Math.random()*pool.length|0];G.waste.splice(G.waste.findIndex(x=>x.id===c.id),1);updWaste();
+   const c=pool[G.grng()%pool.length];G.waste.splice(G.waste.findIndex(x=>x.id===c.id),1);updWaste();
    setStatus(`${isMe(W)?'Your':W.name+"'s"} last card won the round — ${isMe(W)?'you must':'they must'} draw a card from the pile and lead it.`);
    await wait(900);
    const el=await flyCard(BACK,pageOf(wasteEl),seatPage(w),{w0:CW*.55,w1:w?AV*.5:CW,dur:450});el.remove();
@@ -1139,7 +1308,7 @@ function nextActive(w){for(let k=1;k<=G.N;k++){const i=(w+k)%G.N,q=G.players[i];
 function lose(w){G.bhabhi=w;G.over=true;updSeats();return -1}
 function markOut(q){
  q.out=true;G.places.push(q.i);q.place=G.places.length;updSeats();snd('safe');setTimeout(()=>snd('clap'),250);
- if(q.human){if(G.multi)toast(`${esc(q.name)} is safe! (${ord(q.place)})`,2600);else toastL(LINES.meSafe[0],`(${ord(q.place)})`,2600);buzz([20,40,20]);if(active().length>1&&!active().some(x=>x.human)){$('#bSkip').hidden=false;$('#bHint').hidden=true}}
+ if(q.human){if(G.multi||(G.online&&q.i!==V))toast(`${esc(q.name)} is safe! (${ord(q.place)})`,2600);else toastL(LINES.meSafe[0],`(${ord(q.place)})`,2600);buzz([20,40,20]);if(active().length>1&&!active().some(x=>x.human)){$('#bSkip').hidden=false;$('#bHint').hidden=true}}
  else say(q.i,pickOne(LINES.safe));
 }
 async function endGame(){
@@ -1149,7 +1318,7 @@ async function endGame(){
  const r0=RUN;G.players.forEach((q,j)=>{if(!q.human&&q.i!==b.i)setTimeout(()=>{if(r0!==RUN)return;say(q.i,pickOne(b.human?LINES.bhMe:LINES.bhT));mood(q.i,'laugh',1400)},700+j*380)});
  setStatus(`${isMe(b)?'You are':esc(b.name)+' is'} the <b>Bhabhi</b>!`);
  snd(b.human?'lose':'win');
- if(G.multi){G.hide=false;renderHand()}else{ST.played++;if(b.human)ST.bhabhi++;if(G.places[0]===0)ST.first++;save('bt-stats',ST)}
+ if(G.multi){G.hide=false;renderHand()}else if(G.online){}else{ST.played++;if(b.human)ST.bhabhi++;if(G.places[0]===0)ST.first++;save('bt-stats',ST)}
  await wait(2200);showResult();
 }
 
@@ -1290,7 +1459,7 @@ function expertChoose(pi){
 }
 
 /* ---------- overlays & settings ---------- */
-const ovs=['rules','menu','seen','result','start','settings','multi'],soft=['rules','menu','seen','settings'];
+const ovs=['rules','menu','seen','result','start','settings','multi','online'],soft=['rules','menu','seen','settings'];
 function anyOpen(){return ovs.some(k=>$('#'+k).classList.contains('on'))}
 function openOv(k){$('#'+k).classList.add('on');PAUSED=!!G&&!G.over;snd('open');if(k==='seen')$('#seenBody').innerHTML=seenHTML();if(k==='settings')$('#nameIn').value=S.name||'';const f=$('#'+k+' .x,#'+k+' .btn');f&&f.focus({preventScroll:true})}
 function closeOv(k){$('#'+k).classList.remove('on');if(!soft.some(x=>$('#'+x).classList.contains('on')))PAUSED=false}
@@ -1308,7 +1477,8 @@ function seenHTML(){
 function statsLine(){return ST.played?`Games ${ST.played} · Got away first ${ST.first} · Times Bhabhi ${ST.bhabhi}`:'Your stats will show here after a game.'}
 function showResult(){
  const b=G.bhabhi,me=G.players[0];
- if(G.multi){$('#rT').textContent=`${G.players[b].name} is the Bhabhi!`;$('#rU').hidden=true;$('#rS').textContent=`${G.players[G.places[0]].name} got away first. Pass the phone and play again!`}else{
+ onlineResult();
+ if(G.online&&G.online.mySeat<0){$('#rT').textContent=`${G.players[b].name} is the Bhabhi!`;$('#rU').hidden=true;$('#rS').textContent=`${G.players[G.places[0]].name} got away first.`}else if(G.online){const mi=G.online.mySeat,mp=G.players[mi];$('#rT').textContent=b===mi?'You are the Bhabhi!':mp.place===1?'You got away first!':`You got away — ${ord(mp.place)}!`;$('#rU').hidden=true;$('#rS').textContent=b===mi?'You were the last one holding cards. Better luck next game!':`${G.players[b].name} is the Bhabhi this time.`}else if(G.multi){$('#rT').textContent=`${G.players[b].name} is the Bhabhi!`;$('#rU').hidden=true;$('#rS').textContent=`${G.players[G.places[0]].name} got away first. Pass the phone and play again!`}else{
  $('#rT').textContent=b===0?'You are the Bhabhi!':me.place===1?'You got away first!':`You got away — ${ord(me.place)}!`;
  {const l=(b===0?LINES.resLose:me.place===1?LINES.resFirst:LINES.resSafe)[0],k=pickLang(null),e=$('#rU');e.textContent=k==='u'?l.u:k==='r'?l.r:'';e.className=k==='u'?'u':'';e.setAttribute('lang',k==='u'?'ur':'en');e.hidden=k==='e'}
  $('#rS').textContent=b===0?'You were the last one holding cards. Better luck next game.':`${G.players[b].name} is the Bhabhi this time.`;}
@@ -1319,7 +1489,7 @@ function showResult(){
  $('#rDB').innerHTML=`<p class="note">Cards were shuffled with your device's secure random generator, then dealt one at a time from the dealer's left. Here is what everyone started with. Deal code: <span class="code">${G.code}</span> <button class="cp" data-copy="${G.code}">Copy code</button></p>`+G.players.map(p=>{const h=G.start[p.i].slice().sort((a,b)=>o[a.s]-o[b.s]||b.r-a.r),hi=h.filter(c=>c.r>=12).length,sp=h.filter(c=>c.s==='S').length;return `<div class="fh"><b>${esc(p.name)}<em>${h.length} cards · ${hi} high (Q K A) · ${sp} Hukam</em></b><div>${h.map(c=>`<span>${RL(c.r)}${si(c.s)}</span>`).join(' ')}</div></div>`}).join('');
  $('#rD').open=false;
  openOv('result');
- if((b!==0||G.multi)&&!RM){const pe=$('#petals'),cols=['#c4552d','#e2aa34','#4f7a3a','#f1e4c6','#5a7db3'];pe.innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${cols[i%5]};animation-duration:${2.6+(i%7)*.35}s;animation-delay:${(i%9)*.12}s"></i>`).join('');setTimeout(()=>pe.innerHTML='',5600)}
+ if((G.online?b!==G.online.mySeat:(b!==0||G.multi))&&!RM){const pe=$('#petals'),cols=['#c4552d','#e2aa34','#4f7a3a','#f1e4c6','#5a7db3'];pe.innerHTML=Array.from({length:26},(_,i)=>`<i style="left:${(i*37)%100}%;background:${cols[i%5]};animation-duration:${2.6+(i%7)*.35}s;animation-delay:${(i%9)*.12}s"></i>`).join('');setTimeout(()=>pe.innerHTML='',5600)}
 }
 function syncCtl(){
  document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(String(S[g.dataset.k])===b.dataset.v))));
@@ -1338,22 +1508,34 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',(
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeOv(b.closest('.ov').id)));
 document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target===o&&soft.includes(o.id))closeOv(o.id)}));
 const go=()=>{actx();updMusic();newGame()};
-const again=()=>{actx();updMusic();newGame(G&&G.multi?{multi:G.multi}:{})};
+const again=()=>{if(G&&G.online){if(G.online.host)olHostStart();return}actx();updMusic();newGame(G&&G.multi?{multi:G.multi}:{})};
 $('#bPlay').onclick=go;$('#bAgain').onclick=again;
 $('#bMulti').onclick=()=>{mpRender();$('#multi').classList.add('on');snd('open');setTimeout(()=>{const i=$('#mpNames input');i&&i.focus({preventScroll:true})},60)};
 $('#mpH').onclick=e=>{const b=e.target.closest('button');if(!b)return;MP.h=+b.dataset.v;mpRender();snd('tick')};
 $('#mpA').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;MP.a=+b.dataset.v;mpRender();snd('tick')};
 $('#bMpGo').onclick=mpStart;
-$('#bReplay').onclick=()=>{if(!G)return;actx();updMusic();newGame({code:G.code,ani:G.ani,multi:G.multi})};
+function olOpen(code){$('#olName').value=S.name||'';$('#olCode').value=code||'';olMsg('');if(ON.code){olView('lobby');return}$('#online').dataset.v='home';closeAll();$('#start').classList.remove('on');$('#online').classList.add('on');snd('open');setTimeout(()=>{const f=code?$('#olGo'):$('#olName');f.focus({preventScroll:true})},60)}
+$('#bOnline').onclick=()=>olOpen();
+if(!FBCFG&&!MOCK)$('#bOnline').style.display='none';
+$('#olMake').onclick=()=>olCreate().catch(e=>olMsg('Something went wrong. Try again.',1));
+$('#olGo').onclick=()=>olJoin().catch(e=>olMsg('Something went wrong. Try again.',1));
+$('#olCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#olGo').click()});
+$('#olX').onclick=()=>{if(ON.code){if(G&&G.online&&!G.over){$('#online').classList.remove('on');return}olLeave()}else{$('#online').classList.remove('on');if(!G)$('#start').classList.add('on')}};
+$('#olLeave').onclick=()=>olLeave();
+$('#olTot').onclick=e=>{const b=e.target.closest('button');if(!b||!ON.host)return;S.olTot=+b.dataset.v;save('bt-set',S);DB.update(rp(),{tot:+b.dataset.v});snd('tick')};
+$('#olStart').onclick=()=>olHostStart();
+$('#olWa').onclick=()=>olShare('wa');$('#olSh').onclick=()=>olShare('share');$('#olCp').onclick=()=>olShare('copy');
+{const m=location.search.match(/[?&]room=([A-Za-z0-9]{5})/);if(m)setTimeout(()=>olOpen(m[1].toUpperCase()),400)}
+$('#bReplay').onclick=()=>{if(!G||G.online)return;actx();updMusic();newGame({code:G.code,ani:G.ani,multi:G.multi})};
 $('#bCode').onclick=()=>{const v=$('#codeIn').value,pc=parseCode(v);if(!pc){$('#codeMsg').textContent='That code is not valid. It looks like 42-0K3F9QZ-12ABCDE.';return}$('#codeMsg').textContent='';actx();updMusic();newGame({code:v})};
-$('#bSet').onclick=()=>{closeAll();$('#start').classList.add('on');snd('ui')};
+$('#bSet').onclick=()=>{if(ON.code){olLeave();return}closeAll();$('#start').classList.add('on');snd('ui')};
 $('#bMenu').onclick=()=>openOv('menu');
 $('#bSeen').onclick=()=>openOv('seen');
 wasteEl.onclick=()=>openOv('seen');
 let lastVol=S.vol==='off'?'high':S.vol;
 $('#bSnd').onclick=()=>{if(S.vol==='off')S.vol=lastVol;else{lastVol=S.vol;S.vol='off'}saveS();syncCtl();actx();setVol();snd('tick')};
 let newArm=0;$('#bNew').onclick=e=>{if(G&&!G.over&&Date.now()-newArm>2500){newArm=Date.now();e.currentTarget.textContent='Tap again to restart';setTimeout(()=>$('#bNew').textContent='New game',2500);return}$('#bNew').textContent='New game';again()};
-$('#bQuit').onclick=()=>{RUN++;if(pick){pick.rej(ABORT);pick=null}closeAll();$('#start').classList.add('on')};
+$('#bQuit').onclick=()=>{if(ON.code){olLeave();return}RUN++;if(pick){pick.rej(ABORT);pick=null}closeAll();$('#start').classList.add('on')};
 let resetArm=0;$('#bReset').onclick=e=>{if(Date.now()-resetArm>2500){resetArm=Date.now();e.currentTarget.textContent='Tap again to reset';setTimeout(()=>$('#bReset').textContent='Reset my stats',2500);return}ST.played=ST.bhabhi=ST.first=0;save('bt-stats',ST);$('#bReset').textContent='Stats reset';$('#stats1').textContent=statsLine()};
 buildSay();$('#bSay').onclick=e=>{e.stopPropagation();sayMenu()};$('#sayMenu').onclick=e=>{const b=e.target.closest('button');if(b)meSay(+b.dataset.i)};document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sayMenu,#bSay'))sayMenu(false)});
 $('#bHint').onclick=()=>{if(!pick){setStatus(G&&!G.over?'Hints work on your turn.':'Start a game first.',1);return}const c=aiChoose(V,S.level==='expert'?'expert':'hard');sel=c.id;renderHand();setStatus(`Hint: play the ${cname(c)}. Tap it to play.`,1);snd('hint')};
@@ -1385,7 +1567,7 @@ new ResizeObserver(relayout).observe(tbl);addEventListener('resize',relayout);
 if(document.fonts)document.fonts.ready.then(relayout);
 layout();
 
-window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},get V(){return V},mpStart,_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
+window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},get V(){return V},mpStart,ON,olHostStart,olLeave,_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
