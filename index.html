@@ -1138,7 +1138,8 @@ function vcLeave(){if(!VCH.on)return;VCH.on=false;Object.keys(VCH.pcs).forEach(v
 function vcMute(){if(!VCH.on)return;if(!VCH.stream){toast('Your microphone is not allowed. Check your browser settings.',2400);return}VCH.muted=!VCH.muted;VCH.stream.getAudioTracks().forEach(t=>t.enabled=!VCH.muted);DB.update(rp('vc/'+ON.uid),{m:VCH.muted}).catch(()=>{});vcUI()}
 function vcMembers(v){VCH.members=v||{};if(!VCH.on&&Object.keys(VCH.members).some(u=>u!==ON.uid))vcAsk();if(VCH.on){for(const u of Object.keys(VCH.members))if(u!==ON.uid&&!VCH.pcs[u]&&ON.uid<u)vcPeer(u,true);for(const u of Object.keys(VCH.pcs))if(!VCH.members[u])vcDrop(u)}vcUI()}
 function vcPeer(u,init){const pc=new RTCPeerConnection(VCH.ice||ICE);VCH.pcs[u]=pc;VCH.q[u]=[];
- const tr=pc.addTransceiver('audio',{direction:'sendrecv'});if(VCH.stream)tr.sender.replaceTrack(VCH.stream.getAudioTracks()[0]);
+ /* only the side that starts the call adds the audio channel; the other side uses the one that arrives with the offer */
+ if(init){const tr=pc.addTransceiver('audio',{direction:'sendrecv'});if(VCH.stream)tr.sender.replaceTrack(VCH.stream.getAudioTracks()[0])}
  pc.onicecandidate=e=>{if(e.candidate)vcSig(u,'ice',e.candidate)};
  pc.ontrack=e=>{let a=VCH.auds[u];if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;document.body.appendChild(a);VCH.auds[u]=a}const st=e.streams[0]||new MediaStream([e.track]);a.srcObject=st;a.play().catch(()=>{});vcMeter(u,st)};
  pc.onconnectionstatechange=()=>{const s=pc.connectionState;if(s==='failed'&&VCH.pcs[u]===pc){vcDrop(u);if(ON.uid<u&&VCH.on&&VCH.members[u])setTimeout(()=>{if(VCH.on&&!VCH.pcs[u]&&VCH.members[u])vcPeer(u,true)},2500)}vcUI()};
@@ -1146,7 +1147,7 @@ function vcPeer(u,init){const pc=new RTCPeerConnection(VCH.ice||ICE);VCH.pcs[u]=
  if(init)setTimeout(()=>{if(VCH.pcs[u]===pc&&pc.connectionState!=='connected'&&VCH.on&&VCH.members[u]){vcDrop(u);vcPeer(u,true)}},9000);
  return pc}
 async function vcOnSig(m){if(!VCH.on||!m||!m.f)return;const u=m.f;let d;try{d=JSON.parse(m.d)}catch(e){return}
- try{if(m.t==='offer'){let pc=VCH.pcs[u];if(pc){vcDrop(u)}pc=vcPeer(u,false);await pc.setRemoteDescription(d);for(const c of VCH.q[u].splice(0))await pc.addIceCandidate(c).catch(()=>{});const a=await pc.createAnswer();await pc.setLocalDescription(a);vcSig(u,'answer',pc.localDescription)}
+ try{if(m.t==='offer'){let pc=VCH.pcs[u];if(pc){vcDrop(u)}pc=vcPeer(u,false);await pc.setRemoteDescription(d);{const t=pc.getTransceivers().find(x=>x.receiver&&x.receiver.track&&x.receiver.track.kind==='audio');if(t){t.direction='sendrecv';if(VCH.stream)await t.sender.replaceTrack(VCH.stream.getAudioTracks()[0])}}for(const c of VCH.q[u].splice(0))await pc.addIceCandidate(c).catch(()=>{});const a=await pc.createAnswer();await pc.setLocalDescription(a);vcSig(u,'answer',pc.localDescription)}
   else if(m.t==='answer'){const pc=VCH.pcs[u];if(pc&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d);for(const c of VCH.q[u].splice(0))await pc.addIceCandidate(c).catch(()=>{})}}
   else if(m.t==='ice'){const pc=VCH.pcs[u];if(!pc)return;if(pc.remoteDescription)await pc.addIceCandidate(d).catch(()=>{});else VCH.q[u].push(d)}}catch(e){}}
 function vcDrop(u){const pc=VCH.pcs[u];if(pc){try{pc.close()}catch(e){}}delete VCH.pcs[u];const a=VCH.auds[u];if(a){a.srcObject=null;a.remove()}delete VCH.auds[u];delete VCH.an[u]}
