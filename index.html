@@ -1121,10 +1121,10 @@ async function chSend(x){x=String(x||'').trim().slice(0,200);if(!x||!ON.code||!D
 const VCH={on:false,muted:false,stream:null,pcs:{},auds:{},q:{},an:{},raf:0,members:{}};
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}]};
 /* relay server (Cloudflare TURN) for networks where phones can't connect directly */
-const TURN_URL=null;let ICEC=null;
+const TURN_URL='https://bhabhithulla.metered.live/api/v1/turn/credentials?apiKey=d0eea155ea22551b35013842b24af7ec60a1';let ICEC=null;
 async function vcIce(){if(ICEC&&Date.now()-ICEC.t<6*3600e3)return ICEC.v;if(!TURN_URL)return ICE;
  try{const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),4000);const r=await fetch(TURN_URL,{signal:ctl.signal,cache:'no-store'});clearTimeout(tm);if(!r.ok)throw 0;const j=await r.json();
-  const sv=(j.iceServers||[]).map(x=>({...x,urls:[].concat(x.urls).filter(u=>!/:53(\?|$)/.test(u))})).filter(x=>x.urls.length);if(!sv.length)throw 0;
+  const sv=(Array.isArray(j)?j:(j.iceServers||[])).map(x=>({...x,urls:[].concat(x.urls).filter(u=>!/:53(\?|$)/.test(u))})).filter(x=>x.urls.length);if(!sv.length)throw 0;
   ICEC={t:Date.now(),v:{iceServers:[...ICE.iceServers,...sv]}};return ICEC.v}catch(e){return ICE}}
 function vcSig(to,t,d){return DB.set(rp(`rtc/${to}/${Date.now()}_${Math.random().toString(36).slice(2,7)}`),{f:ON.uid,t,d:JSON.stringify(d)}).catch(()=>{})}
 async function vcJoin(){if(VCH.on||!ON.code)return;actx();
@@ -1685,7 +1685,7 @@ new ResizeObserver(relayout).observe(tbl);addEventListener('resize',relayout);
 if(document.fonts)document.fonts.ready.then(relayout);
 layout();
 
-window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},get V(){return V},get DB(){return DB},rp:x=>rp(x),mpStart,ON,VCH,CH,chSend,vcJoin,vcLeave,vcMute,olHostStart,olLeave,_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
+window.BT={get G(){return G},newGame,aiChoose,S,get pick(){return pick},get V(){return V},get DB(){return DB},vcIce,rp:x=>rp(x),mpStart,ON,VCH,CH,chSend,vcJoin,vcLeave,vcMute,olHostStart,olLeave,_:{SB,VP,REAL,get VBUSY(){return VBUSY},meSay,SND,setOut:o=>{OUT=o},legalMoves,deck,shuffle,fairShuffle,mkRng,newSeed,parseCode,setG:g=>{G=g},sampleWorld,SLT}};
 }
 </script>
 <script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
